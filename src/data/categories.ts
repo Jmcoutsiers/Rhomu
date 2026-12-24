@@ -1,0 +1,48 @@
+import type { Category } from "@/types/product";
+
+export const SEED_CATEGORIES: Category[] = [
+  {
+    id: "cat-estrenos",
+    slug: "estrenos",
+    name: "Estrenos",
+    displayLines: ["Estrenos"],
+    description: "Las últimas piezas escultóricas desarrolladas en nuestro taller.",
+    image: "/images/categories/cat-estrenos.jpg",
+    href: "/productos?categoria=estrenos",
+    featuredOnHome: true,
+    sortOrder: 1,
+  },
+  {
+    id: "cat-populares",
+    slug: "populares",
+    name: "Populares",
+    displayLines: ["Populares"],
+    description: "Nuestros diseños más elegidos para livings, comedores y estudios.",
+    image: "/images/categories/cat-populares.jpg",
+    href: "/productos?categoria=populares",
+    featuredOnHome: true,
+    sortOrder: 2,
+  },
+  {
+    id: "cat-mesa-de-luz",
+    slug: "mesa-de-luz",
+    name: "Mesa de luz",
+    displayLines: ["Mesa", "de luz"],
+    description: "Veladores y lámparas de apoyo con luz cálida y textura arquitectónica.",
+    image: "/images/categories/cat-mesa-de-luz.jpg",
+    href: "/productos?categoria=mesa-de-luz",
+    featuredOnHome: true,
+    sortOrder: 3,
+  },
+  {
+    id: "cat-nuestro-taller",
+    slug: "nuestro-taller",
+    name: "Nuestro taller",
+    displayLines: ["Nuestro", "taller"],
+    description: "Fabricación propia desde cero y proyectos a medida para espacios únicos.",
+    image: "/images/categories/cat-taller.jpg",
+    href: "/contacto#taller",
+    featuredOnHome: true,
+    sortOrder: 4,
+  },
+];
