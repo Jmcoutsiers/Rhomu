@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getProductRepository } from "@/lib/repositories/product.repository";
+import { ProductDetailClient } from "@/components/products/ProductDetailClient";
+import { ProductCard } from "@/components/products/ProductCard";
+
+interface ProductPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const repo = getProductRepository();
+  const product = await repo.findBySlug(slug);
+
+  if (!product) {
+    return { title: "Pieza no encontrada" };
+  }
+
+  return {
+    title: product.displayName ?? product.name,
+    description: product.shortDescription,
+  };
+}
+
+export default async function ProductDetailPage({ params }: ProductPageProps) {
+  const { slug } = await params;
+  const repo = getProductRepository();
+  const product = await repo.findBySlug(slug);
+
+  if (!product) {
+    notFound();
+  }
+
+  const related = await repo.findRelated(product, 4);
+
+  return (
+    <>
+      <section className="py-10 sm:py-14 bg-white">
+        <div className="container-site">
+          <ProductDetailClient product={product} />
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section className="py-14 bg-[#FAFAFA] border-t border-[#EFEFEF]">
+          <div className="container-site">
+            <h2 className="font-editorial text-[34px] sm:text-[40px] text-[#141414] mb-8">
+              También te puede interesar
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+              {related.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

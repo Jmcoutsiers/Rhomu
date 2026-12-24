@@ -1,0 +1,75 @@
+import { Truck, Store } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { buildWhatsAppUrl, formatARSWhole } from "@/lib/format";
+
+export function TrustBadges() {
+  const freeShippingText = `En compras mayores a ${formatARSWhole(
+    siteConfig.commerce.freeShippingThreshold
+  )}`;
+
+  return (
+    <section className="w-full bg-[#F5F5F5] py-14 sm:py-16">
+      <div className="container-site">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 text-center items-start">
+          {/* Columna 1: Envío gratis */}
+          <div className="flex flex-col items-center">
+            <Truck
+              className="w-9 h-9 text-[#333333]"
+              strokeWidth={1.3}
+              aria-hidden="true"
+            />
+            <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] leading-[1.12] mt-3.5">
+              Envío gratis
+            </h3>
+            <p className="text-[13.5px] text-[#444444] mt-2">
+              {freeShippingText}
+            </p>
+          </div>
+
+          {/* Columna 2: Fabricación propia */}
+          <div className="flex flex-col items-center">
+            <Store
+              className="w-9 h-9 text-[#333333]"
+              strokeWidth={1.3}
+              aria-hidden="true"
+            />
+            <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] leading-[1.12] mt-3.5 max-w-[230px]">
+              Fabricación propia
+            </h3>
+            <p className="text-[13.5px] text-[#444444] mt-2">
+              Piezas creadas desde cero
+            </p>
+          </div>
+
+          {/* Columna 3: WhatsApp */}
+          <a
+            href={buildWhatsAppUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center group"
+          >
+            <svg
+              className="w-9 h-9 text-[#333333] group-hover:text-black transition-colors"
+              viewBox="0 0 32 32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M16 4.5c-6.35 0-11.5 5.15-11.5 11.5 0 2.08.55 4.03 1.52 5.71L4.6 27.4l5.84-1.39A11.45 11.45 0 0 0 16 27.5c6.35 0 11.5-5.15 11.5-11.5S22.35 4.5 16 4.5Z" />
+              <path d="M12.3 11.4c-.25-.55-.52-.56-.76-.57h-.65c-.22 0-.59.08-.9.42-.31.34-1.18 1.15-1.18 2.8s1.21 3.25 1.38 3.47c.17.22 2.34 3.74 5.77 5.09 2.86 1.12 3.44.9 4.06.84.62-.06 2-.82 2.28-1.61.28-.79.28-1.46.2-1.61-.08-.14-.31-.22-.65-.39-.34-.17-2-.99-2.31-1.1-.31-.11-.53-.17-.76.17-.22.34-.87 1.1-1.07 1.32-.2.22-.39.25-.73.08-.34-.17-1.43-.53-2.72-1.68-1-.9-1.68-2-1.88-2.34-.2-.34-.02-.52.15-.69.15-.15.34-.39.5-.59.17-.2.22-.34.34-.56.11-.22.06-.42-.03-.59-.08-.17-.73-1.83-1.03-2.49Z" />
+            </svg>
+            <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] leading-[1.12] mt-3.5 group-hover:underline decoration-1 underline-offset-4">
+              WhatsApp
+            </h3>
+            <p className="text-[13.5px] text-[#444444] mt-2">
+              Ponete en contacto
+            </p>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

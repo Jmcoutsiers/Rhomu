@@ -1,0 +1,38 @@
+import Image from "next/image";
+import Link from "next/link";
+
+export function HeroSection() {
+  return (
+    <section className="relative w-full h-[500px] sm:h-[580px] lg:h-[640px] bg-[#120d09] overflow-hidden">
+      <Image
+        src="/images/hero/hero-lamp.jpg"
+        alt="Luz escultórica — Lámpara impresa en 3D iluminada en estudio"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+
+      {/* Sutil gradiente para garantizar legibilidad tipográfica sin apagar la calidez de la lámpara */}
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/15 to-black/50"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 h-full container-site flex flex-col items-center justify-end pb-14 sm:pb-20 text-center">
+        <h1 className="font-editorial text-white text-[52px] sm:text-[74px] lg:text-[86px] leading-[1.02] tracking-[-0.01em] drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
+          Luz escultórica
+        </h1>
+        <p className="mt-4 text-[14.5px] sm:text-[16px] text-white/95 font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
+          Piezas diseñadas y fabricadas en nuestro taller
+        </p>
+        <Link
+          href="/productos"
+          className="mt-6 inline-block bg-[#C44A1C] hover:bg-[#AB3D14] text-white text-[13.5px] sm:text-[14px] font-normal px-6 py-3 rounded-[2px] transition-colors shadow-sm"
+        >
+          Explorar colección
+        </Link>
+      </div>
+    </section>
+  );
+}
