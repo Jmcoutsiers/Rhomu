@@ -12,28 +12,38 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
-  const isOutOfStock = product.stock <= 0;
-  const isLastUnit = product.stock === 1;
+  const coverImage = product.images[0];
 
   return (
-    <article className="group flex flex-col">
+    <article className="group flex flex-col h-full">
       <Link
         href={`/productos/${product.slug}`}
         className="relative aspect-square w-full bg-[#EFEFEF] overflow-hidden block"
       >
-        <Image
-          src={product.images[0]}
-          alt={product.name}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-        />
+        {coverImage ? (
+          <Image
+            src={coverImage}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F4F2EE]">
+            <span className="font-editorial text-[26px] text-[#7A756C]">
+              rhomu
+            </span>
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#9A948A] mt-1">
+              Sin foto aún
+            </span>
+          </div>
+        )}
       </Link>
 
       <div className="mt-4 flex flex-col items-start flex-1">
         <Link
           href={`/productos/${product.slug}`}
-          className="text-[15px] text-[#333333] hover:text-black transition-colors"
+          className="text-[15px] text-[#333333] hover:text-black transition-colors leading-snug"
         >
           {product.displayName ?? product.name}
         </Link>
@@ -42,22 +52,19 @@ export function ProductCard({ product }: ProductCardProps) {
           {formatARS(product.price)}
         </p>
 
-        <div className="min-h-[22px] mt-1">
-          {isOutOfStock ? (
-            <span className="text-[13px] text-[#999999]">Sin stock</span>
-          ) : isLastUnit ? (
-            <span className="text-[13px] text-[#666666]">¡Última unidad!</span>
-          ) : null}
-        </div>
+        <p className="mt-1 text-[12px] text-[#777777]">
+          Fabricación a demanda
+        </p>
 
-        <button
-          type="button"
-          disabled={isOutOfStock}
-          onClick={() => addItem(product)}
-          className="mt-2.5 bg-[#404040] hover:bg-[#1C1C1C] disabled:bg-[#B5B5B5] disabled:cursor-not-allowed text-white text-[13.5px] font-normal px-5 py-2 transition-colors cursor-pointer"
-        >
-          {isOutOfStock ? "Agotado" : "Comprar"}
-        </button>
+        <div className="mt-auto pt-3.5">
+          <button
+            type="button"
+            onClick={() => addItem(product)}
+            className="bg-[#404040] hover:bg-[#1C1C1C] text-white text-[13.5px] font-normal px-5 py-2 transition-colors cursor-pointer"
+          >
+            Agregar al carrito
+          </button>
+        </div>
       </div>
     </article>
   );

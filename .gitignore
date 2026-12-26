@@ -29,3 +29,18 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python / Admin Tool
+__pycache__/
+*.py[cod]
+.pytest_cache/
+admin-tool/.venv/
+admin-tool/backups/
+admin-tool/config.local.json
+admin-tool/dist/
+admin-tool/build/
+database/backups/
+docs/CARGA_MAESTRA_RHOMU.xlsx
+~$*.xlsx
+
+

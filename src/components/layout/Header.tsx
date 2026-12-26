@@ -15,7 +15,25 @@ import { useCart } from "@/context/cart-context";
 import { BrandLogo } from "./BrandLogo";
 import { SearchModal } from "./SearchModal";
 
-export function Header() {
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface HeaderProps {
+  categories?: NavItem[];
+}
+
+export function Header({ categories }: HeaderProps) {
+  const navCategories: readonly NavItem[] =
+    categories && categories.length > 0
+      ? categories
+      : siteConfig.navigation.categories;
+  const productsMenu: NavItem[] = [
+    { label: "Ver toda la colección", href: "/productos" },
+    ...navCategories,
+    { label: "Diseño personalizado", href: "/contacto#personalizado" },
+  ];
   const { totalItems, openCart } = useCart();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,21 +49,32 @@ export function Header() {
         setOpenDropdown(null);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpenDropdown(null);
+        setMobileMenuOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   return (
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#EAEAEA]">
         {/* Fila superior: Búsqueda | Logo | Cuenta + Carrito */}
-        <div className="container-site h-[72px] sm:h-[82px] grid grid-cols-3 items-center">
-          <div className="flex items-center gap-3">
+        <div className="container-site h-[68px] sm:h-[82px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-1.5 -ml-1.5 text-[#222222] hover:opacity-70 transition-opacity"
+              className="md:hidden p-2 -ml-2 text-[#222222] hover:opacity-70 transition-opacity cursor-pointer"
               aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" strokeWidth={1.4} />
@@ -56,21 +85,21 @@ export function Header() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="p-1.5 text-[#222222] hover:opacity-65 transition-opacity cursor-pointer"
+              className="p-2 text-[#222222] hover:opacity-65 transition-opacity cursor-pointer"
               aria-label="Buscar piezas"
             >
               <Search className="w-[20px] h-[20px]" strokeWidth={1.35} />
             </button>
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex justify-center shrink-0">
             <BrandLogo />
           </div>
 
-          <div className="flex items-center justify-end gap-4 sm:gap-5">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-4">
             <Link
               href="/contacto"
-              className="p-1.5 text-[#222222] hover:opacity-65 transition-opacity"
+              className="p-2 text-[#222222] hover:opacity-65 transition-opacity"
               aria-label="Cuenta y consultas"
               title="Consultas / Cuenta"
             >
@@ -80,7 +109,7 @@ export function Header() {
             <button
               type="button"
               onClick={openCart}
-              className="relative p-1.5 text-[#222222] hover:opacity-65 transition-opacity cursor-pointer"
+              className="relative p-2 -mr-2 sm:mr-0 text-[#222222] hover:opacity-65 transition-opacity cursor-pointer"
               aria-label={`Abrir carrito (${totalItems} productos)`}
             >
               <ShoppingCart className="w-[21px] h-[21px]" strokeWidth={1.35} />
@@ -125,7 +154,7 @@ export function Header() {
 
               {openDropdown === "categories" && (
                 <div className="absolute left-0 top-full mt-1 w-52 bg-white border border-[#EAEAEA] shadow-lg py-2 z-50">
-                  {siteConfig.navigation.categories.map((item) => (
+                  {navCategories.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
@@ -169,7 +198,7 @@ export function Header() {
 
               {openDropdown === "products" && (
                 <div className="absolute left-0 top-full mt-1 w-56 bg-white border border-[#EAEAEA] shadow-lg py-2 z-50">
-                  {siteConfig.navigation.productsMenu.map((item) => (
+                  {productsMenu.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
@@ -211,7 +240,7 @@ export function Header() {
                 Todos los productos
               </Link>
               <div className="pl-3 border-l border-[#E5E5E5] flex flex-col space-y-2 text-[14px] text-[#555555]">
-                {siteConfig.navigation.categories.map((item) => (
+                {navCategories.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}

@@ -3,6 +3,8 @@ import { getProductRepository } from "@/lib/repositories/product.repository";
 import { ProductCatalogClient } from "@/components/products/ProductCatalogClient";
 import { siteConfig } from "@/config/site";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Colección",
   description:
@@ -10,13 +12,21 @@ export const metadata: Metadata = {
 };
 
 interface ProductsPageProps {
-  searchParams: Promise<{ categoria?: string; q?: string }>;
+  searchParams: Promise<{
+    categoria?: string;
+    subcategoria?: string;
+    q?: string;
+    orden?: string;
+  }>;
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const repo = getProductRepository();
-  const products = await repo.findMany();
+  const [products, categories] = await Promise.all([
+    repo.findMany(),
+    repo.findCategories(),
+  ]);
 
   return (
     <>
@@ -39,8 +49,19 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <div className="container-site">
           <ProductCatalogClient
             initialProducts={products}
+            categories={categories}
             initialCategory={params.categoria ?? "todos"}
+            initialSubcategory={params.subcategoria ?? "todas"}
             initialQuery={params.q ?? ""}
+            initialSort={
+              params.orden === "recientes"
+                ? "newest"
+                : params.orden === "precio-asc"
+                  ? "price-asc"
+                  : params.orden === "precio-desc"
+                    ? "price-desc"
+                    : "featured"
+            }
           />
         </div>
       </section>

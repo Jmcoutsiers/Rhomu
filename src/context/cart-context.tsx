@@ -29,6 +29,7 @@ interface CartContextValue {
 }
 
 const STORAGE_KEY = "rhomu_cart_v1";
+export const MAX_CART_ITEM_QUANTITY = 99;
 
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -47,7 +48,32 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          setItems(parsed);
+          const sanitized: CartItem[] = parsed
+            .filter(
+              (item): item is CartItem =>
+                Boolean(item) &&
+                typeof item.productId === "string" &&
+                typeof item.slug === "string" &&
+                typeof item.name === "string" &&
+                typeof item.unitPrice === "number" &&
+                typeof item.quantity === "number"
+            )
+            .map((item) => ({
+              productId: item.productId,
+              slug: item.slug,
+              name: item.name,
+              image: typeof item.image === "string" ? item.image : "",
+              unitPrice: item.unitPrice,
+              quantity: Math.min(
+                MAX_CART_ITEM_QUANTITY,
+                Math.max(1, Math.floor(item.quantity))
+              ),
+              variantName:
+                typeof item.variantName === "string"
+                  ? item.variantName
+                  : undefined,
+            }));
+          setItems(sanitized);
         }
       }
     } catch {
@@ -71,7 +97,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     (product: Product, variantName?: string, quantity = 1) => {
-      const resolvedVariant = variantName ?? product.variants[0]?.name;
+      const matchedVariant = variantName
+        ? product.variants.find((v) => v.name === variantName)
+        : product.variants[0];
+      const resolvedVariant = variantName ?? matchedVariant?.name;
+      const unitPrice = product.price + (matchedVariant?.priceDelta ?? 0);
+      const safeQty = Math.min(
+        MAX_CART_ITEM_QUANTITY,
+        Math.max(1, Math.floor(quantity))
+      );
       const targetKey = makeItemKey(product.id, resolvedVariant);
 
       setItems((prev) => {
@@ -82,8 +116,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (idx >= 0) {
           const updated = [...prev];
           const existing = updated[idx];
-          const nextQty = Math.min(existing.quantity + quantity, product.stock);
-          updated[idx] = { ...existing, quantity: Math.max(1, nextQty) };
+          const nextQty = Math.min(
+            existing.quantity + safeQty,
+            MAX_CART_ITEM_QUANTITY
+          );
+          updated[idx] = {
+            ...existing,
+            unitPrice,
+            quantity: Math.max(1, nextQty),
+          };
           return updated;
         }
 
@@ -93,11 +134,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             productId: product.id,
             slug: product.slug,
             name: product.displayName ?? product.name,
-            image: product.images[0],
-            unitPrice: product.price,
-            quantity: Math.min(quantity, Math.max(1, product.stock)),
+            image: product.images[0] ?? "",
+            unitPrice,
+            quantity: safeQty,
             variantName: resolvedVariant,
-            maxStock: Math.max(1, product.stock),
           },
         ];
       });
@@ -129,7 +169,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setItems((prev) =>
         prev.map((item) =>
           makeItemKey(item.productId, item.variantName) === targetKey
-            ? { ...item, quantity: Math.min(quantity, item.maxStock) }
+            ? {
+                ...item,
+                quantity: Math.min(
+                  MAX_CART_ITEM_QUANTITY,
+                  Math.max(1, Math.floor(quantity))
+                ),
+              }
             : item
         )
       );

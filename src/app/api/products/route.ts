@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category") ?? undefined;
+    const subcategory = searchParams.get("subcategory") ?? undefined;
     const query = searchParams.get("q") ?? undefined;
     const featuredParam = searchParams.get("featured");
     const sortParam = (searchParams.get("sort") ?? "featured") as ProductSortOption;
@@ -14,6 +15,7 @@ export async function GET(request: NextRequest) {
     const repo = getProductRepository();
     const products = await repo.findMany({
       category,
+      subcategory,
       query,
       featured:
         featuredParam === "true"

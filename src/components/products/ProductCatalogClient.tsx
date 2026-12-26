@@ -1,55 +1,151 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { Product, ProductSortOption } from "@/types/product";
+import { useEffect, useMemo, useState } from "react";
+import type { Category, Product, ProductSortOption } from "@/types/product";
 import { ProductCard } from "./ProductCard";
 
 interface ProductCatalogClientProps {
   initialProducts: Product[];
+  categories: Category[];
   initialCategory?: string;
+  initialSubcategory?: string;
   initialQuery?: string;
+  initialSort?: ProductSortOption;
 }
 
-const CATEGORY_TABS = [
-  { slug: "todos", label: "Todos" },
-  { slug: "estrenos", label: "Estrenos" },
-  { slug: "populares", label: "Populares" },
-  { slug: "colgantes", label: "Colgantes" },
-  { slug: "mesa-de-luz", label: "Mesa de luz" },
-] as const;
+function normalizeText(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
 
 export function ProductCatalogClient({
   initialProducts,
+  categories,
   initialCategory = "todos",
+  initialSubcategory = "todas",
   initialQuery = "",
+  initialSort = "featured",
 }: ProductCatalogClientProps) {
-  const [selectedCategory, setSelectedCategory] = useState(
-    initialCategory || "todos"
+  // Solo mostramos categorías que realmente tienen al menos un producto publicado (cero filtros vacíos)
+  const visibleCategories = useMemo(() => {
+    const usedSlugs = new Set<string>();
+    for (const p of initialProducts) {
+      if (p.categorySlug) usedSlugs.add(p.categorySlug);
+      for (const c of p.categories) usedSlugs.add(c);
+    }
+    return categories.filter((c) => usedSlugs.has(c.slug));
+  }, [categories, initialProducts]);
+
+  const validInitialCategory =
+    initialCategory &&
+    initialCategory !== "todos" &&
+    visibleCategories.some((c) => c.slug === initialCategory)
+      ? initialCategory
+      : "todos";
+
+  const [selectedCategory, setSelectedCategory] = useState(validInitialCategory);
+  const [selectedSubcategory, setSelectedSubcategory] = useState(
+    initialSubcategory || "todas"
   );
   const [query, setQuery] = useState(initialQuery);
-  const [sort, setSort] = useState<ProductSortOption>("featured");
+  const [sort, setSort] = useState<ProductSortOption>(initialSort);
+
+  // Sincronizar estado si cambian los searchParams de navegación (ej. clic en Header mientras se está en /productos)
+  useEffect(() => {
+    setSelectedCategory(validInitialCategory);
+    setSelectedSubcategory(initialSubcategory || "todas");
+    setQuery(initialQuery);
+    setSort(initialSort);
+  }, [validInitialCategory, initialSubcategory, initialQuery, initialSort]);
+
+  // Subcategorías disponibles solo para la categoría activa y con al menos 1 producto publicado
+  const visibleSubcategories = useMemo(() => {
+    if (selectedCategory === "todos") return [];
+    const activeCat = visibleCategories.find((c) => c.slug === selectedCategory);
+    if (!activeCat?.subcategories?.length) return [];
+
+    const usedSubIds = new Set(
+      initialProducts
+        .filter(
+          (p) =>
+            p.categorySlug === selectedCategory ||
+            p.categories.includes(selectedCategory)
+        )
+        .map((p) => p.subcategoryId)
+        .filter((id): id is string => Boolean(id))
+    );
+
+    return activeCat.subcategories.filter((s) => usedSubIds.has(s.id));
+  }, [selectedCategory, visibleCategories, initialProducts]);
+
+  // Si cambia la categoría y la subcategoría elegida ya no aplica, resetearla
+  useEffect(() => {
+    if (
+      selectedSubcategory !== "todas" &&
+      !visibleSubcategories.some(
+        (s) =>
+          s.id === selectedSubcategory ||
+          normalizeText(s.name) === normalizeText(selectedSubcategory)
+      )
+    ) {
+      setSelectedSubcategory("todas");
+    }
+  }, [selectedCategory, selectedSubcategory, visibleSubcategories]);
+
+  // Sincronizar filtros activos en la URL sin recargar ni dejar parámetros vacíos
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selectedCategory !== "todos") {
+      params.set("categoria", selectedCategory);
+    }
+    if (selectedSubcategory !== "todas") {
+      params.set("subcategoria", selectedSubcategory);
+    }
+    if (query.trim()) {
+      params.set("q", query.trim());
+    }
+    if (sort === "newest") {
+      params.set("orden", "recientes");
+    } else if (sort === "price-asc") {
+      params.set("orden", "precio-asc");
+    } else if (sort === "price-desc") {
+      params.set("orden", "precio-desc");
+    }
+    const qs = params.toString();
+    const nextUrl = qs ? `/productos?${qs}` : "/productos";
+    window.history.replaceState(null, "", nextUrl);
+  }, [selectedCategory, selectedSubcategory, query, sort]);
 
   const filteredProducts = useMemo(() => {
     let list = [...initialProducts];
 
     if (selectedCategory !== "todos") {
-      list = list.filter((p) =>
-        p.categories.includes(selectedCategory as Product["categories"][number])
+      list = list.filter(
+        (p) =>
+          p.categorySlug === selectedCategory ||
+          p.categories.includes(selectedCategory)
+      );
+    }
+
+    if (selectedSubcategory !== "todas") {
+      const targetSub = normalizeText(selectedSubcategory);
+      list = list.filter(
+        (p) =>
+          p.subcategoryId === selectedSubcategory ||
+          (p.subcategoryName != null &&
+            normalizeText(p.subcategoryName) === targetSub)
       );
     }
 
     if (query.trim()) {
-      const norm = query
-        .trim()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+      const norm = normalizeText(query);
       list = list.filter((p) =>
-        `${p.name} ${p.shortDescription}`
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .includes(norm)
+        normalizeText(
+          `${p.name} ${p.shortDescription} ${p.description} ${p.categoryName ?? ""} ${p.subcategoryName ?? ""}`
+        ).includes(norm)
       );
     }
 
@@ -63,7 +159,7 @@ export function ProductCatalogClient({
       case "newest":
         list.sort(
           (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
         );
         break;
       default:
@@ -71,57 +167,133 @@ export function ProductCatalogClient({
     }
 
     return list;
-  }, [initialProducts, selectedCategory, query, sort]);
+  }, [initialProducts, selectedCategory, selectedSubcategory, query, sort]);
 
   return (
     <div>
       {/* Barra de filtros editorial */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-8 border-b border-[#EAEAEA]">
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORY_TABS.map((tab) => {
-            const active = selectedCategory === tab.slug;
-            return (
-              <button
-                key={tab.slug}
-                type="button"
-                onClick={() => setSelectedCategory(tab.slug)}
-                className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[#141414] text-white"
-                    : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+      <div className="flex flex-col gap-4 pb-8 border-b border-[#EAEAEA]">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("todos");
+                setSelectedSubcategory("todas");
+              }}
+              className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
+                selectedCategory === "todos"
+                  ? "bg-[#141414] text-white"
+                  : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7]"
+              }`}
+            >
+              Todos
+            </button>
+
+            {visibleCategories.map((cat) => {
+              const active = selectedCategory === cat.slug;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(cat.slug);
+                    setSelectedSubcategory("todas");
+                  }}
+                  className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#141414] text-white"
+                      : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7]"
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filtrar por nombre..."
+              className="border border-[#D8D8D8] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] placeholder:text-[#888888] focus:outline-none focus:border-[#141414] sm:w-52"
+            />
+
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as ProductSortOption)}
+              aria-label="Ordenar piezas"
+              className="border border-[#D8D8D8] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] bg-white focus:outline-none focus:border-[#141414]"
+            >
+              <option value="featured">Destacados</option>
+              <option value="newest">Más recientes</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+            </select>
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filtrar por nombre..."
-            className="border border-[#D8D8D8] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] placeholder:text-[#888888] focus:outline-none focus:border-[#141414] sm:w-52"
-          />
+        {/* Subcategorías solo si la categoría elegida tiene subcategorías con productos */}
+        {visibleSubcategories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setSelectedSubcategory("todas")}
+              className={`px-3 py-1 text-[12.5px] border transition-colors cursor-pointer ${
+                selectedSubcategory === "todas"
+                  ? "border-[#141414] bg-[#141414] text-white"
+                  : "border-[#DCDCDC] text-[#555555] hover:border-[#999999]"
+              }`}
+            >
+              Todas las subcategorías
+            </button>
+            {visibleSubcategories.map((sub) => {
+              const active =
+                selectedSubcategory === sub.id ||
+                normalizeText(selectedSubcategory) === normalizeText(sub.name);
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setSelectedSubcategory(sub.id)}
+                  className={`px-3 py-1 text-[12.5px] border transition-colors cursor-pointer ${
+                    active
+                      ? "border-[#141414] bg-[#141414] text-white"
+                      : "border-[#DCDCDC] text-[#555555] hover:border-[#999999]"
+                  }`}
+                >
+                  {sub.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as ProductSortOption)}
-            aria-label="Ordenar piezas"
-            className="border border-[#D8D8D8] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] bg-white focus:outline-none focus:border-[#141414]"
-          >
-            <option value="featured">Destacados</option>
-            <option value="newest">Más recientes</option>
-            <option value="price-asc">Menor precio</option>
-            <option value="price-desc">Mayor precio</option>
-          </select>
-        </div>
+        <p className="text-[12.5px] text-[#777777]">
+          {filteredProducts.length}{" "}
+          {filteredProducts.length === 1 ? "pieza" : "piezas"}
+          {selectedCategory !== "todos" ||
+          selectedSubcategory !== "todas" ||
+          query.trim()
+            ? ` de ${initialProducts.length}`
+            : " disponibles"}
+        </p>
       </div>
 
       {/* Grilla de resultados */}
-      {filteredProducts.length === 0 ? (
+      {initialProducts.length === 0 ? (
+        <div className="py-20 text-center">
+          <p className="font-editorial text-[30px] text-[#222222]">
+            Catálogo en preparación
+          </p>
+          <p className="text-[14px] text-[#666666] mt-2">
+            Todavía no hay piezas publicadas. Escribinos por WhatsApp para
+            consultar modelos disponibles o diseños a medida.
+          </p>
+        </div>
+      ) : filteredProducts.length === 0 ? (
         <div className="py-20 text-center">
           <p className="font-editorial text-[30px] text-[#222222]">
             No encontramos piezas con ese criterio
@@ -134,6 +306,7 @@ export function ProductCatalogClient({
             type="button"
             onClick={() => {
               setSelectedCategory("todos");
+              setSelectedSubcategory("todas");
               setQuery("");
             }}
             className="mt-6 bg-[#141414] text-white text-[13.5px] px-6 py-2.5 cursor-pointer"

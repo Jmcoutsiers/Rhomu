@@ -9,18 +9,19 @@ export function HeroSection() {
         alt="Luz escultórica — Lámpara impresa en 3D iluminada en estudio"
         fill
         priority
+        quality={95}
         sizes="100vw"
         className="object-cover object-center"
       />
 
       {/* Sutil gradiente para garantizar legibilidad tipográfica sin apagar la calidez de la lámpara */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/15 to-black/50"
+        className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/10 to-black/60"
         aria-hidden="true"
       />
 
       <div className="relative z-10 h-full container-site flex flex-col items-center justify-end pb-14 sm:pb-20 text-center">
-        <h1 className="font-editorial text-white text-[52px] sm:text-[74px] lg:text-[86px] leading-[1.02] tracking-[-0.01em] drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
+        <h1 className="font-editorial text-white text-[44px] sm:text-[68px] lg:text-[84px] leading-[1.03] tracking-[-0.01em] drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)]">
           Luz escultórica
         </h1>
         <p className="mt-4 text-[14.5px] sm:text-[16px] text-white/95 font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">

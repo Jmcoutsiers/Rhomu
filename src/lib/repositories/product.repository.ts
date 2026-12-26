@@ -15,15 +15,17 @@ export interface IProductRepository {
   findCategories(onlyHome?: boolean): Promise<Category[]>;
 }
 
+let cachedSource: string | null = null;
 let repositoryInstance: IProductRepository | null = null;
 
 export function getProductRepository(): IProductRepository {
-  if (repositoryInstance) {
+  const dataSource = process.env.DATA_SOURCE ?? "mock";
+
+  if (repositoryInstance && cachedSource === dataSource) {
     return repositoryInstance;
   }
 
-  const dataSource = process.env.DATA_SOURCE ?? "mock";
-
+  cachedSource = dataSource;
   if (dataSource === "database") {
     repositoryInstance = new DbProductRepository();
   } else {

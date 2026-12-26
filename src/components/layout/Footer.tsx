@@ -2,7 +2,15 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
 
-export function Footer() {
+interface FooterProps {
+  categories?: { label: string; href: string }[];
+}
+
+export function Footer({ categories }: FooterProps) {
+  const navCategories =
+    categories && categories.length > 0
+      ? categories
+      : siteConfig.navigation.categories;
   return (
     <footer className="border-t border-[#EAEAEA] bg-white text-[#333333]">
       <div className="container-site py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
@@ -23,7 +31,7 @@ export function Footer() {
                 Ver toda la colección
               </Link>
             </li>
-            {siteConfig.navigation.categories.map((cat) => (
+            {navCategories.map((cat) => (
               <li key={cat.href}>
                 <Link href={cat.href} className="hover:text-black transition-colors">
                   {cat.label}

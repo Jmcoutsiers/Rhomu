@@ -33,16 +33,9 @@ export const siteConfig = {
   },
   navigation: {
     categories: [
-      { label: "Estrenos", href: "/productos?categoria=estrenos" },
-      { label: "Populares", href: "/productos?categoria=populares" },
-      { label: "Mesa de luz", href: "/productos?categoria=mesa-de-luz" },
-      { label: "Colgantes", href: "/productos?categoria=colgantes" },
-    ],
-    productsMenu: [
-      { label: "Ver toda la colección", href: "/productos" },
-      { label: "Lámparas colgantes", href: "/productos?categoria=colgantes" },
-      { label: "Veladores y mesa de luz", href: "/productos?categoria=mesa-de-luz" },
-      { label: "Diseño personalizado", href: "/contacto#personalizado" },
+      { label: "Iluminación", href: "/productos?categoria=iluminacion" },
+      { label: "Decoración", href: "/productos?categoria=decoracion" },
+      { label: "Mesa de luz", href: "/productos?categoria=iluminacion&subcategoria=Veladores" },
     ],
   },
 } as const;

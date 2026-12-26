@@ -3,9 +3,23 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Truck, ShieldCheck } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MessageCircle,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  ZoomIn,
+} from "lucide-react";
+import Lightbox from "yet-another-react-lightbox";
+import Zoom from "yet-another-react-lightbox/plugins/zoom";
+import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
+import "yet-another-react-lightbox/styles.css";
+import "yet-another-react-lightbox/plugins/thumbnails.css";
 import type { Product } from "@/types/product";
-import { useCart } from "@/context/cart-context";
+import { MAX_CART_ITEM_QUANTITY, useCart } from "@/context/cart-context";
 import { buildWhatsAppUrl, formatARS, formatARSWhole } from "@/lib/format";
 import { siteConfig } from "@/config/site";
 
@@ -13,215 +27,438 @@ interface ProductDetailClientProps {
   product: Product;
 }
 
+const SECTION_HEADINGS = new Set([
+  "diseño y fabricación",
+  "detalles técnicos",
+  "detalles técnicos:",
+]);
+
+function renderFormattedDescription(description: string) {
+  const lines = description
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) return null;
+
+  return (
+    <div className="space-y-2.5 text-[14.5px] leading-relaxed text-[#444444]">
+      {lines.map((line, idx) => {
+        const normalized = line.toLowerCase();
+        if (SECTION_HEADINGS.has(normalized)) {
+          return (
+            <h2
+              key={idx}
+              className="pt-3 text-[12px] uppercase tracking-[0.12em] text-[#141414] font-semibold"
+            >
+              {line.replace(/:$/, "")}
+            </h2>
+          );
+        }
+
+        if (line.startsWith("-") || line.startsWith("•")) {
+          const clean = line.replace(/^[-•]\s*/, "");
+          const colonIdx = clean.indexOf(":");
+          if (colonIdx > 0 && colonIdx < 36) {
+            const label = clean.slice(0, colonIdx).trim();
+            const value = clean.slice(colonIdx + 1).trim();
+            if (value) {
+              return (
+                <p key={idx} className="text-[13.5px] text-[#444444] pl-3 border-l border-[#E5E5E5]">
+                  <span className="font-medium text-[#1c1c1c]">{label}:</span>{" "}
+                  {value}
+                </p>
+              );
+            }
+            return null;
+          }
+          return (
+            <p key={idx} className="text-[13.5px] text-[#444444] pl-3 border-l border-[#E5E5E5]">
+              {clean}
+            </p>
+          );
+        }
+
+        return <p key={idx}>{line}</p>;
+      })}
+    </div>
+  );
+}
+
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const { addItem } = useCart();
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants[0]?.id ?? ""
   );
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const selectedVariant =
     product.variants.find((v) => v.id === selectedVariantId) ??
     product.variants[0];
 
-  const isOutOfStock = product.stock <= 0;
-  const maxQty = Math.max(1, selectedVariant?.stock ?? product.stock);
+  const effectivePrice = product.price + (selectedVariant?.priceDelta ?? 0);
+  const maxQty = MAX_CART_ITEM_QUANTITY;
 
-  const consultMessage = `Hola! Quiero consultar por "${product.displayName ?? product.name}"${
-    selectedVariant ? ` en color ${selectedVariant.name}` : ""
-  }.`;
+  const activeImage = product.images[selectedImageIdx] ?? product.images[0];
+  const hasMultipleImages = product.images.length > 1;
+
+  const slides = product.images.map((src, idx) => ({
+    src,
+    alt: `${product.displayName ?? product.name} — imagen ${idx + 1}`,
+  }));
+
+  const specRows = [
+    { label: "Dimensiones", value: product.specs?.dimensions },
+    { label: "Material", value: product.specs?.material },
+    { label: "Portalámpara", value: product.specs?.bulbSocket },
+    { label: "Cable", value: product.specs?.cordLength },
+    { label: "Plazo", value: product.specs?.leadTime },
+  ].filter((row): row is { label: string; value: string } => Boolean(row.value));
+
+  const consultMessage = [
+    `Hola ${siteConfig.brand.name}! Quiero consultar por "${product.displayName ?? product.name}"`,
+    selectedVariant ? `Color: ${selectedVariant.name}` : null,
+    `Precio publicado: ${formatARS(effectivePrice)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  function handlePrevImage() {
+    if (!hasMultipleImages) return;
+    setSelectedImageIdx((prev) =>
+      prev === 0 ? product.images.length - 1 : prev - 1
+    );
+  }
+
+  function handleNextImage() {
+    if (!hasMultipleImages) return;
+    setSelectedImageIdx((prev) =>
+      prev === product.images.length - 1 ? 0 : prev + 1
+    );
+  }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-      {/* Galería */}
-      <div className="lg:col-span-7">
-        <div className="relative aspect-square w-full bg-[#EFEFEF] overflow-hidden">
-          <Image
-            src={product.images[0]}
-            alt={product.name}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 58vw"
-            className="object-cover object-center"
-          />
-        </div>
-      </div>
+    <>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        {/* Galería interactiva con zoom (yet-another-react-lightbox) */}
+        <div className="lg:col-span-7 space-y-3">
+          <div className="relative aspect-square w-full bg-[#EFEFEF] overflow-hidden group">
+            {activeImage ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  className="relative block w-full h-full cursor-zoom-in focus:outline-none"
+                  aria-label="Ampliar foto con zoom"
+                >
+                  <Image
+                    src={activeImage}
+                    alt={product.name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#141414] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 transition-opacity group-hover:bg-white">
+                    <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.7} />
+                    <span>Ampliar</span>
+                  </span>
+                </button>
 
-      {/* Información y compra */}
-      <div className="lg:col-span-5 space-y-6">
-        <div className="space-y-2 border-b border-[#EAEAEA] pb-6">
-          <nav className="text-[12.5px] text-[#777777] flex items-center gap-2">
-            <Link href="/" className="hover:text-black">
-              Inicio
-            </Link>
-            <span>/</span>
-            <Link href="/productos" className="hover:text-black">
-              Productos
-            </Link>
-          </nav>
-
-          <h1 className="font-editorial text-[40px] sm:text-[48px] text-[#141414] leading-[1.08]">
-            {product.displayName ?? product.name}
-          </h1>
-
-          <p className="text-[26px] font-bold text-[#141414] pt-1">
-            {formatARS(product.price)}
-          </p>
-
-          <p className="text-[13px] text-[#666666]">
-            {siteConfig.commerce.installmentsText} · Envío gratis desde{" "}
-            {formatARSWhole(siteConfig.commerce.freeShippingThreshold)}
-          </p>
-        </div>
-
-        <p className="text-[14.5px] leading-relaxed text-[#444444]">
-          {product.description}
-        </p>
-
-        {/* Selector de color / variante */}
-        {product.variants.length > 0 && (
-          <div className="space-y-2.5">
-            <p className="text-[13px] text-[#333333]">
-              Color:{" "}
-              <span className="font-medium text-[#141414]">
-                {selectedVariant?.name}
-              </span>
-            </p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              {product.variants.map((variant) => {
-                const active = variant.id === selectedVariant?.id;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedVariantId(variant.id);
-                      setQuantity(1);
-                    }}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] transition-colors cursor-pointer ${
-                      active
-                        ? "border-[#141414] bg-[#FAFAFA] text-[#141414]"
-                        : "border-[#DEDEDE] text-[#555555] hover:border-[#999999]"
-                    }`}
-                  >
-                    <span
-                      className="w-4 h-4 rounded-full border border-black/15 shrink-0"
-                      style={{ backgroundColor: variant.colorHex }}
-                    />
-                    <span>{variant.name}</span>
-                  </button>
-                );
-              })}
-            </div>
+                {hasMultipleImages && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevImage}
+                      aria-label="Foto anterior"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow-sm border border-black/10 transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextImage}
+                      aria-label="Foto siguiente"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow-sm border border-black/10 transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center p-10 text-center bg-[#F4F2EE]">
+                <span className="font-editorial text-[42px] text-[#7A756C]">
+                  rhomu
+                </span>
+                <span className="text-[12px] uppercase tracking-[0.16em] text-[#9A948A] mt-2">
+                  Foto próximamente
+                </span>
+              </div>
+            )}
           </div>
-        )}
 
-        {/* Stock + CTA */}
-        <div className="space-y-3 pt-2">
-          {product.stock === 1 && (
-            <p className="text-[13px] text-[#B4381A] font-medium">
-              ¡Última unidad disponible!
+          {hasMultipleImages && (
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
+              {product.images.map((url, idx) => (
+                <button
+                  key={`${url}-${idx}`}
+                  type="button"
+                  onClick={() => setSelectedImageIdx(idx)}
+                  className={`relative aspect-square overflow-hidden border transition-colors cursor-pointer ${
+                    idx === selectedImageIdx
+                      ? "border-[#141414] ring-1 ring-[#141414]"
+                      : "border-[#E5E5E5] hover:border-[#999999]"
+                  }`}
+                  aria-label={`Ver imagen ${idx + 1}`}
+                >
+                  <Image
+                    src={url}
+                    alt={`${product.name} vista ${idx + 1}`}
+                    fill
+                    sizes="120px"
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Información y compra */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="space-y-2 border-b border-[#EAEAEA] pb-6">
+            <nav className="text-[12.5px] text-[#777777] flex items-center gap-2 flex-wrap">
+              <Link href="/" className="hover:text-black">
+                Inicio
+              </Link>
+              <span>/</span>
+              <Link href="/productos" className="hover:text-black">
+                Productos
+              </Link>
+              {product.categorySlug && product.categoryName && (
+                <>
+                  <span>/</span>
+                  <Link
+                    href={`/productos?categoria=${encodeURIComponent(product.categorySlug)}`}
+                    className="hover:text-black"
+                  >
+                    {product.categoryName}
+                  </Link>
+                </>
+              )}
+              {product.subcategoryName && product.categorySlug && (
+                <>
+                  <span>/</span>
+                  <Link
+                    href={`/productos?categoria=${encodeURIComponent(product.categorySlug)}&subcategoria=${encodeURIComponent(product.subcategoryName)}`}
+                    className="hover:text-black"
+                  >
+                    {product.subcategoryName}
+                  </Link>
+                </>
+              )}
+            </nav>
+
+            <h1 className="font-editorial text-[40px] sm:text-[48px] text-[#141414] leading-[1.08]">
+              {product.displayName ?? product.name}
+            </h1>
+
+            <p className="text-[28px] font-bold text-[#141414] pt-1">
+              {formatARS(effectivePrice)}
             </p>
+
+            <p className="text-[13px] text-[#666666]">
+              {siteConfig.commerce.installmentsText} · Envío gratis desde{" "}
+              {formatARSWhole(siteConfig.commerce.freeShippingThreshold)}
+            </p>
+          </div>
+
+          {/* Selector de color / variante */}
+          {product.variants.length > 0 && (
+            <div className="space-y-2.5">
+              <p className="text-[13px] text-[#333333]">
+                Color:{" "}
+                <span className="font-medium text-[#141414]">
+                  {selectedVariant?.name}
+                </span>
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {product.variants.map((variant, variantIdx) => {
+                  const active = variant.id === selectedVariant?.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedVariantId(variant.id);
+                        setQuantity(1);
+                        if (
+                          product.variants.length === product.images.length &&
+                          variantIdx < product.images.length
+                        ) {
+                          setSelectedImageIdx(variantIdx);
+                        }
+                      }}
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] transition-colors cursor-pointer ${
+                        active
+                          ? "border-[#141414] bg-[#FAFAFA] text-[#141414]"
+                          : "border-[#DEDEDE] text-[#555555] hover:border-[#999999]"
+                      }`}
+                    >
+                      <span
+                        className="w-4 h-4 rounded-full border border-black/15 shrink-0"
+                        style={{ backgroundColor: variant.colorHex }}
+                      />
+                      <span>{variant.name}</span>
+                      {variant.priceDelta != null && variant.priceDelta !== 0 && (
+                        <span className="text-[11.5px] text-[#666666]">
+                          ({variant.priceDelta > 0 ? "+" : ""}
+                          {formatARSWhole(variant.priceDelta)})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
-          <div className="flex items-stretch gap-3">
-            <div className="inline-flex items-center border border-[#D4D4D4]">
+          {/* Producción a demanda + Botones Carrito y WhatsApp */}
+          <div className="space-y-3 pt-1">
+            <p className="text-[12.5px] text-[#666666]">
+              Pieza fabricada a demanda en nuestro taller.
+            </p>
+
+            <div className="flex items-stretch gap-3">
+              <div className="inline-flex items-center border border-[#D4D4D4]">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={quantity <= 1}
+                  className="w-10 h-11 text-[16px] hover:bg-[#F5F5F5] disabled:opacity-35 cursor-pointer"
+                  aria-label="Restar cantidad"
+                >
+                  −
+                </button>
+                <span className="w-10 text-center text-[14px]">{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                  disabled={quantity >= maxQty}
+                  className="w-10 h-11 text-[16px] hover:bg-[#F5F5F5] disabled:opacity-35 cursor-pointer"
+                  aria-label="Sumar cantidad"
+                >
+                  +
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="w-10 h-11 text-[16px] hover:bg-[#F5F5F5] cursor-pointer"
-                aria-label="Restar cantidad"
+                onClick={() =>
+                  addItem(product, selectedVariant?.name, quantity)
+                }
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#141414] hover:bg-[#333333] text-white text-[14.5px] font-medium px-6 py-3 transition-colors cursor-pointer"
               >
-                −
-              </button>
-              <span className="w-10 text-center text-[14px]">{quantity}</span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-                disabled={quantity >= maxQty}
-                className="w-10 h-11 text-[16px] hover:bg-[#F5F5F5] disabled:opacity-35 cursor-pointer"
-                aria-label="Sumar cantidad"
-              >
-                +
+                <ShoppingCart className="w-4 h-4" strokeWidth={1.7} />
+                <span>Agregar al carrito</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              disabled={isOutOfStock}
-              onClick={() =>
-                addItem(product, selectedVariant?.name, quantity)
-              }
-              className="flex-1 bg-[#3D3D3D] hover:bg-[#141414] disabled:bg-[#B5B5B5] text-white text-[14.5px] font-medium px-6 py-3 transition-colors cursor-pointer"
+            <a
+              href={buildWhatsAppUrl(consultMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full text-center border border-[#25D366] bg-[#25D366]/10 text-[#126B34] hover:bg-[#25D366]/20 font-medium text-[14px] py-2.5 px-4 transition-colors"
             >
-              {isOutOfStock ? "Sin stock" : "Comprar"}
-            </button>
+              <MessageCircle className="w-4 h-4" strokeWidth={1.8} />
+              <span>Consultar por WhatsApp</span>
+            </a>
           </div>
 
-          <a
-            href={buildWhatsAppUrl(consultMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block w-full text-center border border-[#333333] text-[#1c1c1c] hover:bg-[#F5F5F5] text-[13.5px] py-2.5 transition-colors"
-          >
-            Consultar medidas o color personalizado por WhatsApp
-          </a>
-        </div>
+          {/* Descripción formateada desde la BD */}
+          {product.description && (
+            <div className="border-t border-[#EAEAEA] pt-6">
+              {renderFormattedDescription(product.description)}
+            </div>
+          )}
 
-        {/* Ficha técnica */}
-        <div className="border-t border-[#EAEAEA] pt-6 space-y-3">
-          <h2 className="text-[12px] uppercase tracking-[0.12em] text-[#141414] font-medium">
-            Especificaciones
-          </h2>
-          <dl className="divide-y divide-[#F0F0F0] text-[13.5px]">
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#666666]">Dimensiones</dt>
-              <dd className="text-[#1c1c1c] text-right">
-                {product.specs.dimensions}
-              </dd>
+          {/* Ficha técnica (solo si hay datos cargados) */}
+          {specRows.length > 0 && (
+            <div className="border-t border-[#EAEAEA] pt-6 space-y-3">
+              <h2 className="text-[12px] uppercase tracking-[0.12em] text-[#141414] font-medium">
+                Especificaciones
+              </h2>
+              <dl className="divide-y divide-[#F0F0F0] text-[13.5px]">
+                {specRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="py-2.5 flex justify-between gap-4"
+                  >
+                    <dt className="text-[#666666]">{row.label}</dt>
+                    <dd className="text-[#1c1c1c] text-right">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#666666]">Material</dt>
-              <dd className="text-[#1c1c1c] text-right">
-                {product.specs.material}
-              </dd>
-            </div>
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#666666]">Portalámpara</dt>
-              <dd className="text-[#1c1c1c] text-right">
-                {product.specs.bulbSocket}
-              </dd>
-            </div>
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#666666]">Cable</dt>
-              <dd className="text-[#1c1c1c] text-right">
-                {product.specs.cordLength}
-              </dd>
-            </div>
-            <div className="py-2.5 flex justify-between gap-4">
-              <dt className="text-[#666666]">Plazo</dt>
-              <dd className="text-[#1c1c1c] text-right">
-                {product.specs.leadTime}
-              </dd>
-            </div>
-          </dl>
-        </div>
+          )}
 
-        <div className="bg-[#F6F6F6] p-4 space-y-2 text-[12.5px] text-[#444444]">
-          <p className="flex items-center gap-2">
-            <Truck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-            Envíos seguros a todo el país con embalaje protector.
-          </p>
-          <p className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-            Fabricación propia en nuestro taller · garantía directa.
-          </p>
-          <p className="flex items-center gap-2">
-            <Check className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-            Adaptamos medidas y colores bajo pedido.
-          </p>
+          <div className="bg-[#F6F6F6] p-4 space-y-2 text-[12.5px] text-[#444444]">
+            <p className="flex items-center gap-2">
+              <Truck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+              Envíos seguros a todo el país con embalaje protector.
+            </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+              Fabricación propia en nuestro taller · garantía directa.
+            </p>
+            <p className="flex items-center gap-2">
+              <Check className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+              Adaptamos medidas y colores bajo pedido.
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Lightbox con Zoom y Thumbnails */}
+      {slides.length > 0 && (
+        <Lightbox
+          open={lightboxOpen}
+          close={() => setLightboxOpen(false)}
+          index={selectedImageIdx}
+          slides={slides}
+          plugins={hasMultipleImages ? [Zoom, Thumbnails] : [Zoom]}
+          zoom={{
+            maxZoomPixelRatio: 3,
+            zoomInMultiplier: 2,
+            doubleTapDelay: 300,
+            doubleClickDelay: 300,
+            doubleClickMaxStops: 2,
+            keyboardMoveDistance: 50,
+            wheelZoomDistanceFactor: 100,
+            pinchZoomDistanceFactor: 100,
+            scrollToZoom: true,
+          }}
+          thumbnails={
+            hasMultipleImages
+              ? {
+                  position: "bottom",
+                  width: 84,
+                  height: 84,
+                  border: 1,
+                  borderRadius: 2,
+                  padding: 2,
+                  gap: 10,
+                }
+              : undefined
+          }
+          on={{
+            view: ({ index }) => setSelectedImageIdx(index),
+          }}
+        />
+      )}
+    </>
   );
 }

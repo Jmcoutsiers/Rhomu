@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
-import { useCart } from "@/context/cart-context";
+import { MAX_CART_ITEM_QUANTITY, useCart } from "@/context/cart-context";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppUrl, formatARS, formatARSWhole } from "@/lib/format";
 
@@ -17,6 +18,20 @@ export function CartDrawer() {
     removeItem,
     clearCart,
   } = useCart();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") closeCart();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 
@@ -115,13 +130,19 @@ export function CartDrawer() {
                   className="py-4 flex gap-4"
                 >
                   <div className="relative w-20 h-20 bg-[#EFEFEF] shrink-0 overflow-hidden">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
+                    {item.image ? (
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-[#F4F2EE] font-editorial text-[14px] text-[#7A756C]">
+                        rhomu
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
@@ -178,7 +199,7 @@ export function CartDrawer() {
                               item.variantName
                             )
                           }
-                          disabled={item.quantity >= item.maxStock}
+                          disabled={item.quantity >= MAX_CART_ITEM_QUANTITY}
                           className="w-7 h-7 flex items-center justify-center text-[#333333] hover:bg-[#F4F4F4] disabled:opacity-35 cursor-pointer"
                           aria-label="Aumentar cantidad"
                         >

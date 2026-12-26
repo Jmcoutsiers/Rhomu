@@ -6,5 +6,4 @@ export interface CartItem {
   unitPrice: number;
   quantity: number;
   variantName?: string;
-  maxStock: number;
 }

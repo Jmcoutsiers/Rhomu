@@ -1,9 +1,10 @@
-export type CategorySlug =
-  | "estrenos"
-  | "populares"
-  | "mesa-de-luz"
-  | "colgantes"
-  | "nuestro-taller";
+export type CategorySlug = string;
+
+export interface Subcategory {
+  id: string;
+  categoryId: string;
+  name: string;
+}
 
 export interface Category {
   id: string;
@@ -11,17 +12,17 @@ export interface Category {
   name: string;
   displayLines: string[];
   description: string;
-  image: string;
+  image: string | null;
   href: string;
   featuredOnHome: boolean;
   sortOrder: number;
+  subcategories?: Subcategory[];
 }
 
 export interface ProductVariant {
   id: string;
   name: string;
   colorHex: string;
-  stock: number;
   priceDelta?: number;
 }
 
@@ -35,6 +36,7 @@ export interface ProductSpecs {
 
 export interface Product {
   id: string;
+  code?: string;
   slug: string;
   name: string;
   /** Permite renderizar superíndices tipográficos fieles a la marca (ej: cumulus²) */
@@ -42,14 +44,17 @@ export interface Product {
   shortDescription: string;
   description: string;
   price: number;
-  compareAtPrice?: number;
-  stock: number;
   featured: boolean;
   active: boolean;
   categories: CategorySlug[];
+  categoryId?: string;
+  categoryName?: string;
+  categorySlug?: string;
+  subcategoryId?: string | null;
+  subcategoryName?: string | null;
   images: string[];
   variants: ProductVariant[];
-  specs: ProductSpecs;
+  specs: Partial<ProductSpecs>;
   createdAt: string;
   updatedAt: string;
 }
@@ -62,6 +67,7 @@ export type ProductSortOption =
 
 export interface ProductQueryFilters {
   category?: string;
+  subcategory?: string;
   featured?: boolean;
   query?: string;
   sort?: ProductSortOption;

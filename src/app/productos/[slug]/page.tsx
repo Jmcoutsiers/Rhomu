@@ -4,6 +4,8 @@ import { getProductRepository } from "@/lib/repositories/product.repository";
 import { ProductDetailClient } from "@/components/products/ProductDetailClient";
 import { ProductCard } from "@/components/products/ProductCard";
 
+export const revalidate = 3600;
+
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }

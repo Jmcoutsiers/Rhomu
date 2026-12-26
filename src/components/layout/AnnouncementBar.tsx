@@ -3,8 +3,8 @@ import { siteConfig } from "@/config/site";
 export function AnnouncementBar() {
   return (
     <div className="bg-[#141414] text-white text-[12px] sm:text-[12.5px] tracking-[0.01em]">
-      <div className="container-site h-9 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-5 sm:gap-6 truncate">
+      <div className="container-site h-9 flex items-center justify-center sm:justify-between gap-4">
+        <div className="flex items-center gap-4 sm:gap-6 truncate">
           {siteConfig.announcement.messages.map((msg) => (
             <span key={msg} className="whitespace-nowrap text-white/95">
               {msg}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
+import { getProductRepository } from "@/lib/repositories/product.repository";
 import { CartProvider } from "@/context/cart-context";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
@@ -38,11 +39,33 @@ export const metadata: Metadata = {
   description: siteConfig.brand.description,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let navCategories: { label: string; href: string }[] = [];
+  try {
+    const repo = getProductRepository();
+    const [cats, prods] = await Promise.all([
+      repo.findCategories(),
+      repo.findMany(),
+    ]);
+    const usedSlugs = new Set<string>();
+    for (const p of prods) {
+      if (p.categorySlug) usedSlugs.add(p.categorySlug);
+      for (const slug of p.categories) usedSlugs.add(slug);
+    }
+    const activeCats =
+      usedSlugs.size > 0 ? cats.filter((c) => usedSlugs.has(c.slug)) : cats;
+    navCategories = activeCats.map((c) => ({
+      label: c.name,
+      href: c.href,
+    }));
+  } catch {
+    navCategories = [];
+  }
+
   return (
     <html
       lang="es"
@@ -51,9 +74,9 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-white text-[#1c1c1c]">
         <CartProvider>
           <AnnouncementBar />
-          <Header />
+          <Header categories={navCategories} />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Footer categories={navCategories} />
           <CartDrawer />
           <WhatsAppButton />
         </CartProvider>

@@ -20,11 +20,17 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   useEffect(() => {
     if (!open) return;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open, onClose]);
 
   useEffect(() => {
@@ -108,13 +114,19 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                   className="flex items-center gap-4 py-3 px-2 hover:bg-[#FAFAFA] transition-colors"
                 >
                   <div className="relative w-14 h-14 bg-[#EFEFEF] shrink-0 overflow-hidden">
-                    <Image
-                      src={product.images[0]}
-                      alt={product.name}
-                      fill
-                      sizes="56px"
-                      className="object-cover"
-                    />
+                    {product.images[0] ? (
+                      <Image
+                        src={product.images[0]}
+                        alt={product.name}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-[#F4F2EE] font-editorial text-[12px] text-[#7A756C]">
+                        rhomu
+                      </div>
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14.5px] text-[#222222] truncate">
@@ -126,6 +138,17 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                   </div>
                 </Link>
               ))}
+              {query.trim() && (
+                <div className="pt-3 text-center">
+                  <Link
+                    href={`/productos?q=${encodeURIComponent(query.trim())}`}
+                    onClick={onClose}
+                    className="text-[13px] font-medium text-[#141414] hover:underline"
+                  >
+                    Ver todos los resultados para &ldquo;{query.trim()}&rdquo;
+                  </Link>
+                </div>
+              )}
             </div>
           )}
         </div>

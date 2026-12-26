@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    qualities: [75, 95],
     // Allow external image CDNs (Supabase Storage, Cloudinary, S3) when migrating to DB
     remotePatterns: [
       {
