@@ -34,13 +34,14 @@ export function getDb(): postgres.Sql {
     return globalForDb.rhomuSql;
   }
 
-  const maxConnections = Number(process.env.DATABASE_POOL_MAX ?? 3);
+  const maxConnections = Number(process.env.DATABASE_POOL_MAX ?? 5);
   const local = isLocalHost(connectionString);
 
   const client = postgres(connectionString, {
     prepare: false, // Requerido por Supabase Supavisor Transaction Mode (puerto 6543)
-    max: Number.isFinite(maxConnections) && maxConnections > 0 ? maxConnections : 3,
-    idle_timeout: 20,
+    fetch_types: false, // Evita queries extra de introspección en cada conexión del pooler
+    max: Number.isFinite(maxConnections) && maxConnections > 0 ? maxConnections : 5,
+    idle_timeout: 5,
     connect_timeout: 10,
     ssl: local ? false : "require",
   });

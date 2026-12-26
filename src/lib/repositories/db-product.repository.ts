@@ -87,122 +87,196 @@ function buildDisplayLines(name: string): string[] {
   return [words[0], words.slice(1).join(" ")];
 }
 
+interface SnapshotQueryRow {
+  categories: CategoriaRow[];
+  subcategories: SubcategoriaRow[];
+  products: ProductoPublicoRow[];
+  images: ImagenPublicaRow[];
+  variants: VariantePublicaRow[];
+}
+
+let inFlightSnapshot: Promise<CatalogSnapshot> | null = null;
+
 async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
-  const sql = getDb();
+  if (inFlightSnapshot) {
+    return inFlightSnapshot;
+  }
 
-  // Consultamos EXCLUSIVAMENTE las 5 vistas públicas (rol web_app solo lectura).
-  // Nunca se leen tablas ni columnas de costos, márgenes o insumos.
-  const [catRows, subRows, prodRows, imgRows, varRows] = await Promise.all([
-    sql<CategoriaRow[]>`
-      SELECT id, nombre, slug, imagen_url
-      FROM public.vw_categorias_publicas
-      ORDER BY nombre ASC
-    `,
-    sql<SubcategoriaRow[]>`
-      SELECT id, categoria_id, nombre
-      FROM public.vw_subcategorias_publicas
-      ORDER BY nombre ASC
-    `,
-    sql<ProductoPublicoRow[]>`
+  inFlightSnapshot = (async () => {
+    const sql = getDb();
+
+    // Una sola consulta sobre las 5 vistas públicas (rol web_app solo lectura).
+    // Evita contención/pipelining sobre Supavisor Transaction Mode (puerto 6543)
+    // y reduce 5 round-trips a 1 solo viaje de red.
+    const [row] = await sql<SnapshotQueryRow[]>`
       SELECT
-        id, codigo, nombre, slug, descripcion,
-        categoria_id, categoria_nombre, categoria_slug,
-        subcategoria_id, subcategoria_nombre,
-        precio_venta, updated_at
-      FROM public.vw_productos_publicos
-      ORDER BY updated_at DESC, nombre ASC
-    `,
-    sql<ImagenPublicaRow[]>`
-      SELECT id, producto_id, url, orden, es_portada
-      FROM public.vw_producto_imagenes_publicas
-      ORDER BY producto_id, es_portada DESC, orden ASC
-    `,
-    sql<VariantePublicaRow[]>`
-      SELECT id, producto_id, nombre, color_hex, precio_delta
-      FROM public.vw_producto_variantes_publicas
-      ORDER BY producto_id, nombre ASC
-    `,
-  ]);
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, nombre, slug, imagen_url
+              FROM public.vw_categorias_publicas
+              ORDER BY nombre ASC
+            ) t
+          ),
+          '[]'::json
+        ) AS categories,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, categoria_id, nombre
+              FROM public.vw_subcategorias_publicas
+              ORDER BY nombre ASC
+            ) t
+          ),
+          '[]'::json
+        ) AS subcategories,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT
+                id, codigo, nombre, slug, descripcion,
+                categoria_id, categoria_nombre, categoria_slug,
+                subcategoria_id, subcategoria_nombre,
+                precio_venta, updated_at
+              FROM public.vw_productos_publicos
+              ORDER BY updated_at DESC, nombre ASC
+            ) t
+          ),
+          '[]'::json
+        ) AS products,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, producto_id, url, orden, es_portada
+              FROM public.vw_producto_imagenes_publicas
+              ORDER BY producto_id, es_portada DESC, orden ASC
+            ) t
+          ),
+          '[]'::json
+        ) AS images,
+        COALESCE(
+          (
+            SELECT json_agg(t)
+            FROM (
+              SELECT id, producto_id, nombre, color_hex, precio_delta
+              FROM public.vw_producto_variantes_publicas
+              ORDER BY producto_id, nombre ASC
+            ) t
+          ),
+          '[]'::json
+        ) AS variants
+    `;
 
-  const subcatsByCat = new Map<string, Subcategory[]>();
-  for (const s of subRows) {
-    const list = subcatsByCat.get(s.categoria_id) ?? [];
-    list.push({
-      id: s.id,
-      categoryId: s.categoria_id,
-      name: s.nombre,
-    });
-    subcatsByCat.set(s.categoria_id, list);
-  }
-
-  const imagesByProduct = new Map<string, string[]>();
-  for (const img of imgRows) {
-    const safeUrl = sanitizeImageUrl(img.url);
-    if (!safeUrl) continue;
-    const list = imagesByProduct.get(img.producto_id) ?? [];
-    list.push(safeUrl);
-    imagesByProduct.set(img.producto_id, list);
-  }
-
-  const variantsByProduct = new Map<string, ProductVariant[]>();
-  for (const v of varRows) {
-    const list = variantsByProduct.get(v.producto_id) ?? [];
-    list.push({
-      id: v.id,
-      name: v.nombre,
-      colorHex: v.color_hex,
-      priceDelta: Number(v.precio_delta),
-    });
-    variantsByProduct.set(v.producto_id, list);
-  }
-
-  const categories: Category[] = catRows.map((c, index) => ({
-    id: c.id,
-    slug: c.slug,
-    name: c.nombre,
-    displayLines: buildDisplayLines(c.nombre),
-    description: "",
-    image: sanitizeImageUrl(c.imagen_url),
-    href: `/productos?categoria=${encodeURIComponent(c.slug)}`,
-    featuredOnHome: true,
-    sortOrder: index + 1,
-    subcategories: subcatsByCat.get(c.id) ?? [],
-  }));
-
-  const products: Product[] = prodRows.map((p) => {
-    const isoDate =
-      p.updated_at instanceof Date
-        ? p.updated_at.toISOString()
-        : new Date(p.updated_at).toISOString();
-    const descripcion = p.descripcion ?? "";
-    const firstLine = descripcion.split(/\r?\n/)[0]?.trim() ?? "";
-    const variants = variantsByProduct.get(p.id) ?? [];
-
-    return {
-      id: p.id,
-      code: p.codigo,
-      slug: p.slug,
-      name: p.nombre,
-      shortDescription: firstLine,
-      description: descripcion,
-      price: Number(p.precio_venta),
-      featured: true,
-      active: true,
-      categories: [p.categoria_slug],
-      categoryId: p.categoria_id,
-      categoryName: p.categoria_nombre,
-      categorySlug: p.categoria_slug,
-      subcategoryId: p.subcategoria_id,
-      subcategoryName: p.subcategoria_nombre,
-      images: imagesByProduct.get(p.id) ?? [],
-      variants,
-      specs: {},
-      createdAt: isoDate,
-      updatedAt: isoDate,
+    const parseJsonArray = <T,>(value: T[] | string | null | undefined): T[] => {
+      if (!value) return [];
+      if (Array.isArray(value)) return value;
+      if (typeof value === "string") {
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
     };
-  });
 
-  return { categories, products };
+    const catRows = parseJsonArray<CategoriaRow>(row?.categories);
+    const subRows = parseJsonArray<SubcategoriaRow>(row?.subcategories);
+    const prodRows = parseJsonArray<ProductoPublicoRow>(row?.products);
+    const imgRows = parseJsonArray<ImagenPublicaRow>(row?.images);
+    const varRows = parseJsonArray<VariantePublicaRow>(row?.variants);
+
+    const subcatsByCat = new Map<string, Subcategory[]>();
+    for (const s of subRows) {
+      const list = subcatsByCat.get(s.categoria_id) ?? [];
+      list.push({
+        id: s.id,
+        categoryId: s.categoria_id,
+        name: s.nombre,
+      });
+      subcatsByCat.set(s.categoria_id, list);
+    }
+
+    const imagesByProduct = new Map<string, string[]>();
+    for (const img of imgRows) {
+      const safeUrl = sanitizeImageUrl(img.url);
+      if (!safeUrl) continue;
+      const list = imagesByProduct.get(img.producto_id) ?? [];
+      list.push(safeUrl);
+      imagesByProduct.set(img.producto_id, list);
+    }
+
+    const variantsByProduct = new Map<string, ProductVariant[]>();
+    for (const v of varRows) {
+      const list = variantsByProduct.get(v.producto_id) ?? [];
+      list.push({
+        id: v.id,
+        name: v.nombre,
+        colorHex: v.color_hex,
+        priceDelta: Number(v.precio_delta),
+      });
+      variantsByProduct.set(v.producto_id, list);
+    }
+
+    const categories: Category[] = catRows.map((c, index) => ({
+      id: c.id,
+      slug: c.slug,
+      name: c.nombre,
+      displayLines: buildDisplayLines(c.nombre),
+      description: "",
+      image: sanitizeImageUrl(c.imagen_url),
+      href: `/productos?categoria=${encodeURIComponent(c.slug)}`,
+      featuredOnHome: true,
+      sortOrder: index + 1,
+      subcategories: subcatsByCat.get(c.id) ?? [],
+    }));
+
+    const products: Product[] = prodRows.map((p) => {
+      const isoDate =
+        p.updated_at instanceof Date
+          ? p.updated_at.toISOString()
+          : new Date(p.updated_at).toISOString();
+      const descripcion = p.descripcion ?? "";
+      const firstLine = descripcion.split(/\r?\n/)[0]?.trim() ?? "";
+      const variants = variantsByProduct.get(p.id) ?? [];
+
+      return {
+        id: p.id,
+        code: p.codigo,
+        slug: p.slug,
+        name: p.nombre,
+        shortDescription: firstLine,
+        description: descripcion,
+        price: Number(p.precio_venta),
+        featured: true,
+        active: true,
+        categories: [p.categoria_slug],
+        categoryId: p.categoria_id,
+        categoryName: p.categoria_nombre,
+        categorySlug: p.categoria_slug,
+        subcategoryId: p.subcategoria_id,
+        subcategoryName: p.subcategoria_nombre,
+        images: imagesByProduct.get(p.id) ?? [],
+        variants,
+        specs: {},
+        createdAt: isoDate,
+        updatedAt: isoDate,
+      };
+    });
+
+    return { categories, products };
+  })();
+
+  try {
+    return await inFlightSnapshot;
+  } finally {
+    inFlightSnapshot = null;
+  }
 }
 
 const getCachedCatalogSnapshot = unstable_cache(
