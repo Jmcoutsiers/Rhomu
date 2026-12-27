@@ -13,7 +13,7 @@ export function CollectionBanner() {
             Piezas destacadas
           </h2>
           <p className="mt-3 text-[14.5px] sm:text-[15.5px] text-white/85">
-            Diseño y producción propia · Envíos a todo el país
+            Diseño y producción propia
           </p>
         </div>
 

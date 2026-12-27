@@ -10,7 +10,6 @@ import {
   MessageCircle,
   ShieldCheck,
   ShoppingCart,
-  Truck,
   ZoomIn,
 } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
@@ -271,8 +270,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </p>
 
             <p className="text-[13px] text-[#666666]">
-              {siteConfig.commerce.installmentsText} · Envío gratis desde{" "}
-              {formatARSWhole(siteConfig.commerce.freeShippingThreshold)}
+              {siteConfig.commerce.installmentsText}
             </p>
           </div>
 
@@ -326,12 +324,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
           )}
 
-          {/* Producción a demanda + Botones Carrito y WhatsApp */}
+          {/* Botones Carrito y WhatsApp */}
           <div className="space-y-3 pt-1">
-            <p className="text-[12.5px] text-[#666666]">
-              Pieza fabricada a demanda en nuestro taller.
-            </p>
-
             <div className="flex items-stretch gap-3">
               <div className="inline-flex items-center border border-[#D4D4D4]">
                 <button
@@ -406,10 +400,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           )}
 
           <div className="bg-[#F6F6F6] p-4 space-y-2 text-[12.5px] text-[#444444]">
-            <p className="flex items-center gap-2">
-              <Truck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-              Envíos seguros a todo el país con embalaje protector.
-            </p>
             <p className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
               Fabricación propia en nuestro taller · garantía directa.

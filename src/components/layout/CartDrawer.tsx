@@ -6,7 +6,7 @@ import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { MAX_CART_ITEM_QUANTITY, useCart } from "@/context/cart-context";
 import { siteConfig } from "@/config/site";
-import { buildWhatsAppUrl, formatARS, formatARSWhole } from "@/lib/format";
+import { buildWhatsAppUrl, formatARS } from "@/lib/format";
 
 export function CartDrawer() {
   const {
@@ -35,10 +35,6 @@ export function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const threshold = siteConfig.commerce.freeShippingThreshold;
-  const remainingForFreeShipping = Math.max(0, threshold - subtotal);
-  const progress = Math.min(100, (subtotal / threshold) * 100);
-
   const whatsappCheckoutMessage = [
     `Hola ${siteConfig.brand.name}! Quiero confirmar mi pedido:`,
     ...items.map(
@@ -46,9 +42,6 @@ export function CartDrawer() {
         `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""} — ${formatARS(i.unitPrice * i.quantity)}`
     ),
     `Subtotal: ${formatARS(subtotal)}`,
-    remainingForFreeShipping === 0
-      ? "Envío: Gratis (supera el mínimo)"
-      : "Envío: A coordinar",
   ].join("\n");
 
   return (
@@ -74,29 +67,6 @@ export function CartDrawer() {
           >
             <X className="w-5 h-5" strokeWidth={1.5} />
           </button>
-        </div>
-
-        {/* Barra de envío gratis */}
-        <div className="px-6 py-3.5 bg-[#F6F6F6] border-b border-[#EAEAEA]">
-          {remainingForFreeShipping === 0 ? (
-            <p className="text-[12.5px] text-[#1c1c1c] font-medium">
-              ¡Tenés envío gratis en este pedido!
-            </p>
-          ) : (
-            <p className="text-[12.5px] text-[#444444]">
-              Te faltan{" "}
-              <span className="font-semibold text-[#141414]">
-                {formatARSWhole(remainingForFreeShipping)}
-              </span>{" "}
-              para tener envío gratis.
-            </p>
-          )}
-          <div className="mt-2 h-1 w-full bg-[#E2E2E2] overflow-hidden">
-            <div
-              className="h-full bg-[#141414] transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
         </div>
 
         {/* Lista de items */}
@@ -228,7 +198,7 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="text-[12px] text-[#777777]">
-              {siteConfig.commerce.installmentsText} · Envíos a todo el país.
+              {siteConfig.commerce.installmentsText}.
             </p>
 
             <a

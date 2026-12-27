@@ -56,7 +56,7 @@ export function Footer({ categories }: FooterProps) {
             </li>
             <li>
               <Link href="/contacto" className="hover:text-black transition-colors">
-                Contacto y envíos
+                Contacto
               </Link>
             </li>
             <li>{siteConfig.brand.email}</li>

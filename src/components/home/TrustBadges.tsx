@@ -1,32 +1,12 @@
-import { Truck, Store } from "lucide-react";
-import { siteConfig } from "@/config/site";
-import { buildWhatsAppUrl, formatARSWhole } from "@/lib/format";
+import { Store } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/format";
 
 export function TrustBadges() {
-  const freeShippingText = `En compras mayores a ${formatARSWhole(
-    siteConfig.commerce.freeShippingThreshold
-  )}`;
-
   return (
     <section className="w-full bg-[#F5F5F5] py-14 sm:py-16">
       <div className="container-site">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 text-center items-start">
-          {/* Columna 1: Envío gratis */}
-          <div className="flex flex-col items-center">
-            <Truck
-              className="w-9 h-9 text-[#333333]"
-              strokeWidth={1.3}
-              aria-hidden="true"
-            />
-            <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] leading-[1.12] mt-3.5">
-              Envío gratis
-            </h3>
-            <p className="text-[13.5px] text-[#444444] mt-2">
-              {freeShippingText}
-            </p>
-          </div>
-
-          {/* Columna 2: Fabricación propia */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto gap-12 sm:gap-8 text-center items-start">
+          {/* Columna 1: Fabricación propia */}
           <div className="flex flex-col items-center">
             <Store
               className="w-9 h-9 text-[#333333]"
@@ -41,7 +21,7 @@ export function TrustBadges() {
             </p>
           </div>
 
-          {/* Columna 3: WhatsApp */}
+          {/* Columna 2: WhatsApp */}
           <a
             href={buildWhatsAppUrl()}
             target="_blank"

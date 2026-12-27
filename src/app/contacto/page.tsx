@@ -5,7 +5,6 @@ import {
   Building2,
   MessageCircle,
   Sparkles,
-  Truck,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppUrl } from "@/lib/format";
@@ -41,14 +40,14 @@ const WHATSAPP_CHANNELS = [
   },
   {
     id: "asesoramiento",
-    icon: Truck,
+    icon: MessageCircle,
     eyebrow: "Atención directa",
-    title: "Asesoramiento sobre piezas y envíos",
+    title: "Asesoramiento sobre piezas",
     description:
-      "Te ayudamos a elegir el tamaño ideal según tu ambiente, coordinamos acabados, cuotas y envíos seguros a todo el país.",
+      "Te ayudamos a elegir el tamaño ideal según tu ambiente y coordinamos acabados y cuotas.",
     cta: "Hacer una consulta general",
     message:
-      "Hola! Quisiera recibir asesoramiento sobre las piezas del catálogo y envíos.",
+      "Hola! Quisiera recibir asesoramiento sobre las piezas del catálogo.",
   },
 ] as const;
 
@@ -158,12 +157,11 @@ export default function ContactPage() {
               </h3>
               <p className="text-[14px] text-[#555555] leading-relaxed">
                 Cada luminaria nace desde cero en nuestro taller en{" "}
-                {siteConfig.brand.city}. Trabajamos a demanda y en series cortas
-                para cuidar cada capa, proporción y terminación.
+                {siteConfig.brand.city}. Trabajamos en series cortas para cuidar
+                cada capa, proporción y terminación.
               </p>
               <div className="pt-2 border-t border-[#E6E6E6] space-y-1 text-[13.5px] text-[#333333]">
                 <p>Email: {siteConfig.brand.email}</p>
-                <p>Envíos seguros a todo el país</p>
               </div>
               <a
                 href={buildWhatsAppUrl(

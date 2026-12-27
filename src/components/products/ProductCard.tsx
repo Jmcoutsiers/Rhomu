@@ -52,10 +52,6 @@ export function ProductCard({ product }: ProductCardProps) {
           {formatARS(product.price)}
         </p>
 
-        <p className="mt-1 text-[12px] text-[#777777]">
-          Fabricación a demanda
-        </p>
-
         <div className="mt-auto pt-3.5">
           <button
             type="button"

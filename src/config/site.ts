@@ -3,20 +3,17 @@ export const siteConfig = {
     name: "rhomu",
     tagline: "Luz escultórica",
     description:
-      "Piezas de iluminación diseñadas y fabricadas en nuestro taller mediante impresión 3D arquitectónica. Envíos a todo el país.",
+      "Piezas de iluminación diseñadas y fabricadas en nuestro taller mediante impresión 3D arquitectónica.",
     collectionLabel: "COLECCIÓN 2026",
     city: "Buenos Aires, Argentina",
     email: "hola@rhomu.com.ar",
   },
   announcement: {
-    messages: ["Envíos a todo el país", "Hasta 12 cuotas"],
+    messages: ["Hasta 12 cuotas"],
   },
   commerce: {
     currency: "ARS",
     locale: "es-AR",
-    freeShippingThreshold: Number(
-      process.env.NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD ?? 100000
-    ),
     installmentsText: "Hasta 12 cuotas",
   },
   whatsapp: {
