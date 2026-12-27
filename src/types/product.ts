@@ -45,6 +45,8 @@ export interface Product {
   description: string;
   price: number;
   featured: boolean;
+  isNew?: boolean;
+  isPopular?: boolean;
   active: boolean;
   categories: CategorySlug[];
   categoryId?: string;
@@ -65,9 +67,12 @@ export type ProductSortOption =
   | "price-desc"
   | "newest";
 
+export type ProductCollectionFilter = "todas" | "estrenos" | "populares";
+
 export interface ProductQueryFilters {
   category?: string;
   subcategory?: string;
+  collection?: "estrenos" | "populares";
   featured?: boolean;
   query?: string;
   sort?: ProductSortOption;

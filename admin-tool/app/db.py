@@ -377,6 +377,10 @@ class DatabaseClient:
             clauses.append("p.publicado = TRUE")
         elif publicado_filter == "borradores":
             clauses.append("p.publicado = FALSE")
+        elif publicado_filter == "estrenos":
+            clauses.append("p.es_estreno = TRUE")
+        elif publicado_filter == "populares":
+            clauses.append("p.es_popular = TRUE")
         if search.strip():
             clauses.append("(p.codigo ILIKE %s OR p.nombre ILIKE %s OR p.slug ILIKE %s)")
             like = f"%{search.strip()}%"
@@ -437,6 +441,8 @@ class DatabaseClient:
         publicado: bool,
         margen_override: Decimal | None,
         precio_manual: Decimal | None,
+        es_estreno: bool = False,
+        es_popular: bool = False,
     ) -> dict[str, Any]:
         try:
             with self.connect() as conn:
@@ -448,9 +454,10 @@ class DatabaseClient:
                                 INSERT INTO public.productos (
                                   codigo, nombre, slug, descripcion,
                                   categoria_id, subcategoria_id,
-                                  publicado, margen_override, precio_manual
+                                  publicado, margen_override, precio_manual,
+                                  es_estreno, es_popular
                                 )
-                                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                                 RETURNING *
                                 """,
                                 (
@@ -463,6 +470,8 @@ class DatabaseClient:
                                     publicado,
                                     margen_override,
                                     precio_manual,
+                                    es_estreno,
+                                    es_popular,
                                 ),
                             )
                         else:
@@ -477,7 +486,9 @@ class DatabaseClient:
                                     subcategoria_id = %s,
                                     publicado = %s,
                                     margen_override = %s,
-                                    precio_manual = %s
+                                    precio_manual = %s,
+                                    es_estreno = %s,
+                                    es_popular = %s
                                 WHERE id = %s
                                 RETURNING *
                                 """,
@@ -490,6 +501,8 @@ class DatabaseClient:
                                     publicado,
                                     margen_override,
                                     precio_manual,
+                                    es_estreno,
+                                    es_popular,
                                     producto_id,
                                 ),
                             )

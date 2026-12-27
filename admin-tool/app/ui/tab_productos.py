@@ -65,6 +65,8 @@ class ProductosTab(QWidget):
         self.filter_pub.addItem("Todos los estados", "todos")
         self.filter_pub.addItem("Solo publicados", "publicados")
         self.filter_pub.addItem("Solo borradores (no publicados)", "borradores")
+        self.filter_pub.addItem("Solo Estrenos", "estrenos")
+        self.filter_pub.addItem("Solo Populares", "populares")
         self.filter_pub.currentIndexChanged.connect(self._reload_list_only)
 
         self.show_archived = QCheckBox("Mostrar archivados")
@@ -136,6 +138,13 @@ class ProductosTab(QWidget):
         self.cat_combo.currentIndexChanged.connect(self._refresh_subcat_combo)
         self.subcat_combo = QComboBox()
 
+        flags_row = QHBoxLayout()
+        self.estreno_check = QCheckBox("Estreno")
+        self.popular_check = QCheckBox("Popular")
+        flags_row.addWidget(self.estreno_check)
+        flags_row.addWidget(self.popular_check)
+        flags_row.addStretch()
+
         self.margen_override_edit = QLineEdit()
         self.margen_override_edit.setPlaceholderText("Vacío = usa margen general")
         self.precio_manual_edit = QLineEdit()
@@ -161,6 +170,7 @@ class ProductosTab(QWidget):
         form.addRow("", btn_norm)
         form.addRow("Categoría:", self.cat_combo)
         form.addRow("Subcategoría:", self.subcat_combo)
+        form.addRow("Colecciones en web:", flags_row)
         form.addRow("Descripción / Medidas:", self.desc_edit)
         form.addRow("Margen puntual (%):", self.margen_override_edit)
         form.addRow("Precio manual ($):", self.precio_manual_edit)
@@ -354,7 +364,13 @@ class ProductosTab(QWidget):
             if p["archivado_en"] is not None:
                 estado_txt, color = "Archivado", "#6B7280"
             elif p["publicado"]:
-                estado_txt, color = "Publicado", "#15803D"
+                tags = []
+                if p.get("es_estreno"):
+                    tags.append("Estreno")
+                if p.get("es_popular"):
+                    tags.append("Popular")
+                estado_txt = "Publicado" + (f" · {'/'.join(tags)}" if tags else "")
+                color = "#15803D"
             else:
                 estado_txt, color = "Borrador", "#44403C"
             est_item = make_item(estado_txt, align=Qt.AlignmentFlag.AlignCenter)
@@ -401,6 +417,8 @@ class ProductosTab(QWidget):
         if idx_cat >= 0:
             self.cat_combo.setCurrentIndex(idx_cat)
         self._refresh_subcat_combo(select_sub_id=prod.get("subcategoria_id"))
+        self.estreno_check.setChecked(bool(prod.get("es_estreno")))
+        self.popular_check.setChecked(bool(prod.get("es_popular")))
 
         self.margen_override_edit.setText(
             "" if prod["margen_override"] is None else str(prod["margen_override"])
@@ -443,6 +461,8 @@ class ProductosTab(QWidget):
         self.nombre_edit.clear()
         self.slug_edit.clear()
         self.desc_edit.clear()
+        self.estreno_check.setChecked(False)
+        self.popular_check.setChecked(False)
         self.margen_override_edit.clear()
         self.precio_manual_edit.clear()
         self.manual_badge.setVisible(False)
@@ -517,6 +537,8 @@ class ProductosTab(QWidget):
                 publicado=bool(self._selected_prod["publicado"]) if self._selected_prod else False,
                 margen_override=margen_ov.quantize(Decimal("0.01")) if margen_ov is not None else None,
                 precio_manual=precio_man.quantize(Decimal("0.01")) if precio_man is not None else None,
+                es_estreno=self.estreno_check.isChecked(),
+                es_popular=self.popular_check.isChecked(),
             )
             self._selected_prod = {"id": saved["id"]}
             self.refresh()

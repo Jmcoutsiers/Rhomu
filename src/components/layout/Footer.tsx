@@ -40,7 +40,7 @@ export function Footer({ categories }: FooterProps) {
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
               <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
             </svg>
-            <span>Instagram</span>
+            <span>{siteConfig.social.instagramHandle}</span>
           </a>
         </div>
 
@@ -94,7 +94,7 @@ export function Footer({ categories }: FooterProps) {
             © {new Date().getFullYear()} {siteConfig.brand.name}. Todos los
             derechos reservados.
           </p>
-          <p>Diseño y fabricación propia · Argentina</p>
+          <p>Diseño y fabricación propia · Córdoba</p>
         </div>
       </div>
     </footer>

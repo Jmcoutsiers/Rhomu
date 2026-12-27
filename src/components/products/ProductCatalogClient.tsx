@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Category, Product, ProductSortOption } from "@/types/product";
+import type {
+  Category,
+  Product,
+  ProductCollectionFilter,
+  ProductSortOption,
+} from "@/types/product";
 import { ProductCard } from "./ProductCard";
 
 interface ProductCatalogClientProps {
@@ -9,6 +14,7 @@ interface ProductCatalogClientProps {
   categories: Category[];
   initialCategory?: string;
   initialSubcategory?: string;
+  initialCollection?: ProductCollectionFilter;
   initialQuery?: string;
   initialSort?: ProductSortOption;
 }
@@ -26,6 +32,7 @@ export function ProductCatalogClient({
   categories,
   initialCategory = "todos",
   initialSubcategory = "todas",
+  initialCollection = "todas",
   initialQuery = "",
   initialSort = "featured",
 }: ProductCatalogClientProps) {
@@ -50,6 +57,8 @@ export function ProductCatalogClient({
   const [selectedSubcategory, setSelectedSubcategory] = useState(
     initialSubcategory || "todas"
   );
+  const [selectedCollection, setSelectedCollection] =
+    useState<ProductCollectionFilter>(initialCollection);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<ProductSortOption>(initialSort);
 
@@ -57,9 +66,16 @@ export function ProductCatalogClient({
   useEffect(() => {
     setSelectedCategory(validInitialCategory);
     setSelectedSubcategory(initialSubcategory || "todas");
+    setSelectedCollection(initialCollection);
     setQuery(initialQuery);
     setSort(initialSort);
-  }, [validInitialCategory, initialSubcategory, initialQuery, initialSort]);
+  }, [
+    validInitialCategory,
+    initialSubcategory,
+    initialCollection,
+    initialQuery,
+    initialSort,
+  ]);
 
   // Subcategorías disponibles solo para la categoría activa y con al menos 1 producto publicado
   const visibleSubcategories = useMemo(() => {
@@ -98,6 +114,9 @@ export function ProductCatalogClient({
   // Sincronizar filtros activos en la URL sin recargar ni dejar parámetros vacíos
   useEffect(() => {
     const params = new URLSearchParams();
+    if (selectedCollection !== "todas") {
+      params.set("coleccion", selectedCollection);
+    }
     if (selectedCategory !== "todos") {
       params.set("categoria", selectedCategory);
     }
@@ -117,10 +136,16 @@ export function ProductCatalogClient({
     const qs = params.toString();
     const nextUrl = qs ? `/productos?${qs}` : "/productos";
     window.history.replaceState(null, "", nextUrl);
-  }, [selectedCategory, selectedSubcategory, query, sort]);
+  }, [selectedCollection, selectedCategory, selectedSubcategory, query, sort]);
 
   const filteredProducts = useMemo(() => {
     let list = [...initialProducts];
+
+    if (selectedCollection === "estrenos") {
+      list = list.filter((p) => Boolean(p.isNew));
+    } else if (selectedCollection === "populares") {
+      list = list.filter((p) => Boolean(p.isPopular));
+    }
 
     if (selectedCategory !== "todos") {
       list = list.filter(
@@ -167,7 +192,14 @@ export function ProductCatalogClient({
     }
 
     return list;
-  }, [initialProducts, selectedCategory, selectedSubcategory, query, sort]);
+  }, [
+    initialProducts,
+    selectedCollection,
+    selectedCategory,
+    selectedSubcategory,
+    query,
+    sort,
+  ]);
 
   return (
     <div>
@@ -180,9 +212,10 @@ export function ProductCatalogClient({
               onClick={() => {
                 setSelectedCategory("todos");
                 setSelectedSubcategory("todas");
+                setSelectedCollection("todas");
               }}
               className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
-                selectedCategory === "todos"
+                selectedCategory === "todos" && selectedCollection === "todas"
                   ? "bg-[#141414] text-white"
                   : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7]"
               }`}
@@ -210,6 +243,40 @@ export function ProductCatalogClient({
                 </button>
               );
             })}
+
+            <span className="hidden sm:inline-block h-5 w-px bg-[#DCDCDC] mx-1" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedCollection((prev) =>
+                  prev === "estrenos" ? "todas" : "estrenos"
+                )
+              }
+              className={`px-4 py-2 text-[13.5px] border transition-colors cursor-pointer ${
+                selectedCollection === "estrenos"
+                  ? "border-[#C44A1C] bg-[#C44A1C] text-white"
+                  : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414]"
+              }`}
+            >
+              Estrenos
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedCollection((prev) =>
+                  prev === "populares" ? "todas" : "populares"
+                )
+              }
+              className={`px-4 py-2 text-[13.5px] border transition-colors cursor-pointer ${
+                selectedCollection === "populares"
+                  ? "border-[#C44A1C] bg-[#C44A1C] text-white"
+                  : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414]"
+              }`}
+            >
+              Populares
+            </button>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -274,7 +341,8 @@ export function ProductCatalogClient({
         <p className="text-[12.5px] text-[#777777]">
           {filteredProducts.length}{" "}
           {filteredProducts.length === 1 ? "pieza" : "piezas"}
-          {selectedCategory !== "todos" ||
+          {selectedCollection !== "todas" ||
+          selectedCategory !== "todos" ||
           selectedSubcategory !== "todas" ||
           query.trim()
             ? ` de ${initialProducts.length}`
@@ -296,15 +364,27 @@ export function ProductCatalogClient({
       ) : filteredProducts.length === 0 ? (
         <div className="py-20 text-center">
           <p className="font-editorial text-[30px] text-[#222222]">
-            No encontramos piezas con ese criterio
+            {selectedCollection === "estrenos" &&
+            selectedCategory === "todos" &&
+            !query.trim()
+              ? "Próximamente nuevos estrenos"
+              : selectedCollection === "populares" &&
+                  selectedCategory === "todos" &&
+                  !query.trim()
+                ? "Todavía no hay piezas marcadas como populares"
+                : "No encontramos piezas con ese criterio"}
           </p>
           <p className="text-[14px] text-[#666666] mt-2">
-            Probá quitando los filtros o escribinos para fabricar un diseño a
-            medida.
+            {selectedCollection !== "todas" &&
+            selectedCategory === "todos" &&
+            !query.trim()
+              ? "Mientras tanto podés explorar todas las piezas disponibles de nuestro taller."
+              : "Probá quitando los filtros o escribinos para fabricar un diseño a medida."}
           </p>
           <button
             type="button"
             onClick={() => {
+              setSelectedCollection("todas");
               setSelectedCategory("todos");
               setSelectedSubcategory("todas");
               setQuery("");

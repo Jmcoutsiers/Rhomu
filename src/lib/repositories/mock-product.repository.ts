@@ -11,6 +11,12 @@ export class MockProductRepository implements IProductRepository {
       results = results.filter((p) => p.featured === filters.featured);
     }
 
+    if (filters.collection === "estrenos") {
+      results = results.filter((p) => Boolean(p.isNew));
+    } else if (filters.collection === "populares") {
+      results = results.filter((p) => Boolean(p.isPopular));
+    }
+
     if (filters.category && filters.category !== "todos") {
       results = results.filter((p) =>
         p.categories.includes(filters.category as Product["categories"][number])

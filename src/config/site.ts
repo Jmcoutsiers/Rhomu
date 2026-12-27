@@ -5,8 +5,8 @@ export const siteConfig = {
     description:
       "Piezas de iluminación diseñadas y fabricadas en nuestro taller mediante impresión 3D arquitectónica.",
     collectionLabel: "COLECCIÓN 2026",
-    city: "Buenos Aires, Argentina",
-    email: "hola@rhomu.com.ar",
+    city: "Córdoba",
+    email: "rhomu02@gmail.com",
   },
   commerce: {
     currency: "ARS",
@@ -19,7 +19,8 @@ export const siteConfig = {
       "Hola! Quisiera hacer una consulta sobre las piezas de iluminación.",
   },
   social: {
-    instagram: "https://instagram.com",
+    instagram: "https://www.instagram.com/rhomud?fqnt=M25nd3Myejgxa215",
+    instagramHandle: "@rhomud",
   },
   navigation: {
     categories: [

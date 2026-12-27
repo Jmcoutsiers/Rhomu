@@ -36,6 +36,8 @@ interface ProductoPublicoRow {
   subcategoria_id: string | null;
   subcategoria_nombre: string | null;
   precio_venta: string;
+  es_estreno: boolean;
+  es_popular: boolean;
   updated_at: Date | string;
 }
 
@@ -140,7 +142,7 @@ async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
                 id, codigo, nombre, slug, descripcion,
                 categoria_id, categoria_nombre, categoria_slug,
                 subcategoria_id, subcategoria_nombre,
-                precio_venta, updated_at
+                precio_venta, es_estreno, es_popular, updated_at
               FROM public.vw_productos_publicos
               ORDER BY updated_at DESC, nombre ASC
             ) t
@@ -254,6 +256,8 @@ async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
         description: descripcion,
         price: Number(p.precio_venta),
         featured: true,
+        isNew: Boolean(p.es_estreno),
+        isPopular: Boolean(p.es_popular),
         active: true,
         categories: [p.categoria_slug],
         categoryId: p.categoria_id,
@@ -281,7 +285,7 @@ async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
 
 const getCachedCatalogSnapshot = unstable_cache(
   fetchCatalogSnapshotFromDb,
-  ["rhomu-catalogo-publico-v2"],
+  ["rhomu-catalogo-publico-v3"],
   {
     tags: [CATALOG_CACHE_TAG],
     revalidate: 3600,
@@ -300,6 +304,12 @@ export class DbProductRepository implements IProductRepository {
   async findMany(filters: ProductQueryFilters = {}): Promise<Product[]> {
     const { products } = await this.loadSnapshot();
     let results = [...products];
+
+    if (filters.collection === "estrenos") {
+      results = results.filter((p) => Boolean(p.isNew));
+    } else if (filters.collection === "populares") {
+      results = results.filter((p) => Boolean(p.isPopular));
+    }
 
     if (filters.category && filters.category !== "todos") {
       const targetCat = normalizeSearchText(filters.category);

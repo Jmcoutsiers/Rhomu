@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   Search,
-  User,
   ShoppingCart,
   ChevronDown,
   Menu,
@@ -31,6 +30,8 @@ export function Header({ categories }: HeaderProps) {
       : siteConfig.navigation.categories;
   const productsMenu: NavItem[] = [
     { label: "Ver toda la colección", href: "/productos" },
+    { label: "Estrenos", href: "/productos?coleccion=estrenos" },
+    { label: "Populares", href: "/productos?coleccion=populares" },
     ...navCategories,
     { label: "Diseño personalizado", href: "/contacto#personalizado" },
   ];
@@ -66,7 +67,7 @@ export function Header({ categories }: HeaderProps) {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#EAEAEA]">
-        {/* Fila superior: Búsqueda | Logo | Cuenta + Carrito */}
+        {/* Fila superior: Búsqueda | Logo | Carrito */}
         <div className="container-site h-[68px] sm:h-[82px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div className="flex items-center gap-1.5 sm:gap-3">
             <button
@@ -97,15 +98,6 @@ export function Header({ categories }: HeaderProps) {
           </div>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-4">
-            <Link
-              href="/contacto"
-              className="p-2 text-[#222222] hover:opacity-65 transition-opacity"
-              aria-label="Cuenta y consultas"
-              title="Consultas / Cuenta"
-            >
-              <User className="w-[20px] h-[20px]" strokeWidth={1.35} />
-            </Link>
-
             <button
               type="button"
               onClick={openCart}
@@ -240,6 +232,18 @@ export function Header({ categories }: HeaderProps) {
                 Todos los productos
               </Link>
               <div className="pl-3 border-l border-[#E5E5E5] flex flex-col space-y-2 text-[14px] text-[#555555]">
+                <Link
+                  href="/productos?coleccion=estrenos"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Estrenos
+                </Link>
+                <Link
+                  href="/productos?coleccion=populares"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Populares
+                </Link>
                 {navCategories.map((item) => (
                   <Link
                     key={item.href}
