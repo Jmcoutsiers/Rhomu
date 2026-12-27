@@ -4,7 +4,6 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { getProductRepository } from "@/lib/repositories/product.repository";
 import { CartProvider } from "@/context/cart-context";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -73,7 +72,6 @@ export default async function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-white text-[#1c1c1c]">
         <CartProvider>
-          <AnnouncementBar />
           <Header categories={navCategories} />
           <main className="flex-1">{children}</main>
           <Footer categories={navCategories} />

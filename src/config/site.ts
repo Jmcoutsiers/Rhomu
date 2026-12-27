@@ -8,13 +8,9 @@ export const siteConfig = {
     city: "Buenos Aires, Argentina",
     email: "hola@rhomu.com.ar",
   },
-  announcement: {
-    messages: ["Hasta 12 cuotas"],
-  },
   commerce: {
     currency: "ARS",
     locale: "es-AR",
-    installmentsText: "Hasta 12 cuotas",
   },
   whatsapp: {
     // Formato internacional sin "+" ni espacios, ej: 5491112345678
@@ -24,9 +20,6 @@ export const siteConfig = {
   },
   social: {
     instagram: "https://instagram.com",
-    facebook: "https://facebook.com",
-    tiktok: "https://tiktok.com",
-    pinterest: "https://pinterest.com",
   },
   navigation: {
     categories: [

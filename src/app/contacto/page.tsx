@@ -44,7 +44,7 @@ const WHATSAPP_CHANNELS = [
     eyebrow: "Atención directa",
     title: "Asesoramiento sobre piezas",
     description:
-      "Te ayudamos a elegir el tamaño ideal según tu ambiente y coordinamos acabados y cuotas.",
+      "Te ayudamos a elegir el tamaño ideal según tu ambiente y coordinamos cada detalle de tu pieza.",
     cta: "Hacer una consulta general",
     message:
       "Hola! Quisiera recibir asesoramiento sobre las piezas del catálogo.",

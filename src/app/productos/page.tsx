@@ -39,7 +39,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             Colección completa
           </h1>
           <p className="text-[14.5px] text-white/80 mt-2.5 max-w-xl">
-            Cada pieza se diseña y produce en nuestro taller. Hasta 12 cuotas.
+            Cada pieza se diseña y produce en nuestro taller.
           </p>
         </div>
       </section>

@@ -268,10 +268,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             <p className="text-[28px] font-bold text-[#141414] pt-1">
               {formatARS(effectivePrice)}
             </p>
-
-            <p className="text-[13px] text-[#666666]">
-              {siteConfig.commerce.installmentsText}
-            </p>
           </div>
 
           {/* Selector de color / variante */}

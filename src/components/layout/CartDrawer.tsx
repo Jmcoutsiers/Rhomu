@@ -197,9 +197,6 @@ export function CartDrawer() {
                 {formatARS(subtotal)}
               </span>
             </div>
-            <p className="text-[12px] text-[#777777]">
-              {siteConfig.commerce.installmentsText}.
-            </p>
 
             <a
               href={buildWhatsAppUrl(whatsappCheckoutMessage)}
