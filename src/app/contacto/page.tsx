@@ -8,6 +8,11 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppUrl } from "@/lib/format";
+import {
+  InstagramIcon,
+  PinterestIcon,
+  TikTokIcon,
+} from "@/components/layout/SocialIcons";
 
 export const metadata: Metadata = {
   title: "Contacto & Diseño Personalizado",
@@ -166,8 +171,45 @@ export default function ContactPage() {
                 {siteConfig.brand.city}. Trabajamos en series cortas para cuidar
                 cada capa, proporción y terminación.
               </p>
-              <div className="pt-2 border-t border-[#E6E6E6] dark:border-[#2A2825] space-y-1 text-[13.5px] text-[#333333] dark:text-[#D4D0C8]">
-                <p>Email: {siteConfig.brand.email}</p>
+              <div className="pt-2 border-t border-[#E6E6E6] dark:border-[#2A2825] space-y-2.5 text-[13.5px] text-[#333333] dark:text-[#D4D0C8]">
+                <p>
+                  Email:{" "}
+                  <a
+                    href={`mailto:${siteConfig.brand.email}`}
+                    className="hover:underline underline-offset-4"
+                  >
+                    {siteConfig.brand.email}
+                  </a>
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-[#555555] dark:text-[#A6A199]">
+                  <a
+                    href={siteConfig.social.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-black dark:hover:text-white transition-colors"
+                  >
+                    <InstagramIcon className="w-[14px] h-[14px]" />
+                    <span>Instagram</span>
+                  </a>
+                  <a
+                    href={siteConfig.social.tiktok}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-black dark:hover:text-white transition-colors"
+                  >
+                    <TikTokIcon className="w-[14px] h-[14px]" />
+                    <span>TikTok</span>
+                  </a>
+                  <a
+                    href={siteConfig.social.pinterest}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-black dark:hover:text-white transition-colors"
+                  >
+                    <PinterestIcon className="w-[14px] h-[14px]" />
+                    <span>Pinterest</span>
+                  </a>
+                </div>
               </div>
               <a
                 href={buildWhatsAppUrl(

@@ -1,6 +1,29 @@
-import { Store } from "lucide-react";
+import { AtSign, Store } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppUrl } from "@/lib/format";
+import {
+  InstagramIcon,
+  PinterestIcon,
+  TikTokIcon,
+} from "@/components/layout/SocialIcons";
+
+const SOCIAL_LINKS = [
+  {
+    name: "Instagram",
+    href: siteConfig.social.instagram,
+    Icon: InstagramIcon,
+  },
+  {
+    name: "TikTok",
+    href: siteConfig.social.tiktok,
+    Icon: TikTokIcon,
+  },
+  {
+    name: "Pinterest",
+    href: siteConfig.social.pinterest,
+    Icon: PinterestIcon,
+  },
+] as const;
 
 export function TrustBadges() {
   return (
@@ -22,38 +45,38 @@ export function TrustBadges() {
             </p>
           </div>
 
-          {/* Columna 2: Seguinos en Instagram */}
-          <a
-            href={siteConfig.social.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center group"
-          >
-            <svg
-              className="w-9 h-9 text-[#333333] dark:text-[#E5E1D9] group-hover:text-black dark:group-hover:text-white transition-colors"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {/* Columna 2: Seguinos en nuestras redes sociales */}
+          <div className="flex flex-col items-center">
+            <AtSign
+              className="w-9 h-9 text-[#333333] dark:text-[#E5E1D9]"
+              strokeWidth={1.3}
               aria-hidden="true"
-            >
-              <rect width="18" height="18" x="3" y="3" rx="5" ry="5" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-            </svg>
-            <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] dark:text-[#F2EFE9] leading-[1.12] mt-3.5 group-hover:underline decoration-1 underline-offset-4">
-              Seguinos en Instagram
+            />
+            <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] dark:text-[#F2EFE9] leading-[1.12] mt-3.5 max-w-[330px]">
+              Seguinos en nuestras redes sociales
             </h3>
-            <p className="text-[13.5px] text-[#444444] dark:text-[#A6A199] mt-2">
-              {siteConfig.social.instagramHandle}
-            </p>
-          </a>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              {SOCIAL_LINKS.map(({ name, href, Icon }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Seguinos en ${name}`}
+                  className="inline-flex items-center gap-1.5 text-[13px] text-[#444444] dark:text-[#B5B0A8] hover:text-black dark:hover:text-white transition-colors hover:underline decoration-1 underline-offset-4"
+                >
+                  <Icon className="w-[15px] h-[15px] shrink-0" />
+                  <span>{name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
 
-          {/* Columna 3: WhatsApp */}
+          {/* Columna 3: WhatsApp para diseños personalizados */}
           <a
-            href={buildWhatsAppUrl()}
+            href={buildWhatsAppUrl(
+              "Hola! Quiero consultar por un diseño personalizado para mi espacio."
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-col items-center group"
@@ -74,8 +97,8 @@ export function TrustBadges() {
             <h3 className="font-editorial text-[34px] sm:text-[38px] text-[#222222] dark:text-[#F2EFE9] leading-[1.12] mt-3.5 group-hover:underline decoration-1 underline-offset-4">
               WhatsApp
             </h3>
-            <p className="text-[13.5px] text-[#444444] dark:text-[#A6A199] mt-2">
-              Ponete en contacto
+            <p className="text-[13.5px] text-[#444444] dark:text-[#A6A199] mt-2 max-w-[240px]">
+              Consultanos por diseños personalizados
             </p>
           </a>
         </div>

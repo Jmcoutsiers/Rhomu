@@ -1,6 +1,28 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
+import { InstagramIcon, PinterestIcon, TikTokIcon } from "./SocialIcons";
+
+const FOOTER_SOCIALS = [
+  {
+    name: "Instagram",
+    handle: siteConfig.social.instagramHandle,
+    href: siteConfig.social.instagram,
+    Icon: InstagramIcon,
+  },
+  {
+    name: "TikTok",
+    handle: siteConfig.social.tiktokHandle,
+    href: siteConfig.social.tiktok,
+    Icon: TikTokIcon,
+  },
+  {
+    name: "Pinterest",
+    handle: siteConfig.social.pinterestHandle,
+    href: siteConfig.social.pinterest,
+    Icon: PinterestIcon,
+  },
+] as const;
 
 interface FooterProps {
   categories?: { label: string; href: string }[];
@@ -19,29 +41,21 @@ export function Footer({ categories }: FooterProps) {
           <p className="text-[13.5px] leading-relaxed text-[#666666] dark:text-[#9E9990] max-w-sm">
             {siteConfig.brand.description}
           </p>
-          <a
-            href={siteConfig.social.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="inline-flex items-center gap-2 text-[13.5px] text-[#555555] dark:text-[#A6A199] hover:text-black dark:hover:text-white transition-colors"
-          >
-            <svg
-              className="w-[16px] h-[16px]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-            </svg>
-            <span>{siteConfig.social.instagramHandle}</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-1">
+            {FOOTER_SOCIALS.map(({ name, handle, href, Icon }) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${name} (${handle})`}
+                className="inline-flex items-center gap-1.5 text-[13px] text-[#555555] dark:text-[#A6A199] hover:text-black dark:hover:text-white transition-colors"
+              >
+                <Icon className="w-[15px] h-[15px] shrink-0" />
+                <span>{handle}</span>
+              </a>
+            ))}
+          </div>
         </div>
 
         <div className="md:col-span-3 space-y-3">
@@ -91,7 +105,14 @@ export function Footer({ categories }: FooterProps) {
                 Contacto
               </Link>
             </li>
-            <li>{siteConfig.brand.email}</li>
+            <li>
+              <a
+                href={`mailto:${siteConfig.brand.email}`}
+                className="hover:text-black dark:hover:text-white transition-colors"
+              >
+                {siteConfig.brand.email}
+              </a>
+            </li>
             <li>{siteConfig.brand.city}</li>
           </ul>
         </div>

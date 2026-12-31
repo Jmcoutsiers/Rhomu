@@ -19,8 +19,12 @@ export const siteConfig = {
       "Hola! Quisiera hacer una consulta sobre las piezas de iluminación.",
   },
   social: {
-    instagram: "https://www.instagram.com/rhomud?fqnt=M25nd3Myejgxa215",
-    instagramHandle: "@rhomud",
+    instagram: "https://www.instagram.com/rhomudesing?lqvp=dzF1MnQ4ZXpwM3Zj",
+    instagramHandle: "@rhomudesing",
+    tiktok: "https://www.tiktok.com/@rhomu.arg",
+    tiktokHandle: "@rhomu.arg",
+    pinterest: "https://ar.pinterest.com/rhomudesigns/",
+    pinterestHandle: "@rhomudesigns",
   },
   navigation: {
     categories: [
