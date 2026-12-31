@@ -19,7 +19,7 @@ export function BrandLogo({ compact = false }: BrandLogoProps) {
         width={756}
         height={160}
         priority={!compact}
-        className={`w-auto object-contain transition-opacity group-hover:opacity-80 ${
+        className={`w-auto object-contain transition-all duration-300 group-hover:opacity-80 dark:invert dark:brightness-95 ${
           compact ? "h-7" : "h-7 sm:h-9 md:h-10"
         }`}
       />

@@ -4,6 +4,7 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { getProductRepository } from "@/lib/repositories/product.repository";
 import { CartProvider } from "@/context/cart-context";
+import { ThemeProvider, THEME_STORAGE_KEY } from "@/context/theme-context";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -65,19 +66,27 @@ export default async function RootLayout({
     navCategories = [];
   }
 
+  const themeInitScript = `(function(){try{if(localStorage.getItem('${THEME_STORAGE_KEY}')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={`${inter.variable} ${cormorant.variable} ${spaceMono.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-white text-[#1c1c1c]">
-        <CartProvider>
-          <Header categories={navCategories} />
-          <main className="flex-1">{children}</main>
-          <Footer categories={navCategories} />
-          <CartDrawer />
-          <WhatsAppButton />
-        </CartProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen flex flex-col bg-white text-[#1c1c1c] dark:bg-[#111111] dark:text-[#F2EFE9] transition-colors duration-300">
+        <ThemeProvider>
+          <CartProvider>
+            <Header categories={navCategories} />
+            <main className="flex-1">{children}</main>
+            <Footer categories={navCategories} />
+            <CartDrawer />
+            <WhatsAppButton />
+          </CartProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

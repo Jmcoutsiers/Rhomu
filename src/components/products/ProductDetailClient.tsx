@@ -41,14 +41,14 @@ function renderFormattedDescription(description: string) {
   if (lines.length === 0) return null;
 
   return (
-    <div className="space-y-2.5 text-[14.5px] leading-relaxed text-[#444444]">
+    <div className="space-y-2.5 text-[14.5px] leading-relaxed text-[#444444] dark:text-[#C5C0B7]">
       {lines.map((line, idx) => {
         const normalized = line.toLowerCase();
         if (SECTION_HEADINGS.has(normalized)) {
           return (
             <h2
               key={idx}
-              className="pt-3 text-[12px] uppercase tracking-[0.12em] text-[#141414] font-semibold"
+              className="pt-3 text-[12px] uppercase tracking-[0.12em] text-[#141414] dark:text-[#F2EFE9] font-semibold"
             >
               {line.replace(/:$/, "")}
             </h2>
@@ -63,8 +63,13 @@ function renderFormattedDescription(description: string) {
             const value = clean.slice(colonIdx + 1).trim();
             if (value) {
               return (
-                <p key={idx} className="text-[13.5px] text-[#444444] pl-3 border-l border-[#E5E5E5]">
-                  <span className="font-medium text-[#1c1c1c]">{label}:</span>{" "}
+                <p
+                  key={idx}
+                  className="text-[13.5px] text-[#444444] dark:text-[#C5C0B7] pl-3 border-l border-[#E5E5E5] dark:border-[#32302D]"
+                >
+                  <span className="font-medium text-[#1c1c1c] dark:text-[#F2EFE9]">
+                    {label}:
+                  </span>{" "}
                   {value}
                 </p>
               );
@@ -72,7 +77,10 @@ function renderFormattedDescription(description: string) {
             return null;
           }
           return (
-            <p key={idx} className="text-[13.5px] text-[#444444] pl-3 border-l border-[#E5E5E5]">
+            <p
+              key={idx}
+              className="text-[13.5px] text-[#444444] dark:text-[#C5C0B7] pl-3 border-l border-[#E5E5E5] dark:border-[#32302D]"
+            >
               {clean}
             </p>
           );
@@ -143,7 +151,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         {/* Galería interactiva con zoom (yet-another-react-lightbox) */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="relative aspect-square w-full bg-[#EFEFEF] overflow-hidden group">
+          <div className="relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] overflow-hidden group transition-colors duration-300">
             {activeImage ? (
               <>
                 <button
@@ -160,7 +168,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     sizes="(max-width: 1024px) 100vw, 58vw"
                     className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-xs text-[#141414] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 transition-opacity group-hover:bg-white">
+                  <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/90 dark:bg-[#181817]/90 backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-opacity group-hover:bg-white dark:group-hover:bg-[#181817]">
                     <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.7} />
                     <span>Ampliar</span>
                   </span>
@@ -172,7 +180,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       type="button"
                       onClick={handlePrevImage}
                       aria-label="Foto anterior"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow-sm border border-black/10 transition-colors cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -180,7 +188,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       type="button"
                       onClick={handleNextImage}
                       aria-label="Foto siguiente"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white text-[#141414] flex items-center justify-center shadow-sm border border-black/10 transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -188,11 +196,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 )}
               </>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-10 text-center bg-[#F4F2EE]">
-                <span className="font-editorial text-[42px] text-[#7A756C]">
+              <div className="w-full h-full flex flex-col items-center justify-center p-10 text-center bg-[#F4F2EE] dark:bg-[#1C1B19]">
+                <span className="font-editorial text-[42px] text-[#7A756C] dark:text-[#9E9990]">
                   rhomu
                 </span>
-                <span className="text-[12px] uppercase tracking-[0.16em] text-[#9A948A] mt-2">
+                <span className="text-[12px] uppercase tracking-[0.16em] text-[#9A948A] dark:text-[#78736B] mt-2">
                   Foto próximamente
                 </span>
               </div>
@@ -208,8 +216,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   onClick={() => setSelectedImageIdx(idx)}
                   className={`relative aspect-square overflow-hidden border transition-colors cursor-pointer ${
                     idx === selectedImageIdx
-                      ? "border-[#141414] ring-1 ring-[#141414]"
-                      : "border-[#E5E5E5] hover:border-[#999999]"
+                      ? "border-[#141414] ring-1 ring-[#141414] dark:border-[#F2EFE9] dark:ring-[#F2EFE9]"
+                      : "border-[#E5E5E5] hover:border-[#999999] dark:border-[#2E2D2A] dark:hover:border-[#7A756C]"
                   }`}
                   aria-label={`Ver imagen ${idx + 1}`}
                 >
@@ -228,13 +236,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
         {/* Información y compra */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="space-y-2 border-b border-[#EAEAEA] pb-6">
-            <nav className="text-[12.5px] text-[#777777] flex items-center gap-2 flex-wrap">
-              <Link href="/" className="hover:text-black">
+          <div className="space-y-2 border-b border-[#EAEAEA] dark:border-[#262523] pb-6">
+            <nav className="text-[12.5px] text-[#777777] dark:text-[#9E9990] flex items-center gap-2 flex-wrap">
+              <Link href="/" className="hover:text-black dark:hover:text-white">
                 Inicio
               </Link>
               <span>/</span>
-              <Link href="/productos" className="hover:text-black">
+              <Link
+                href="/productos"
+                className="hover:text-black dark:hover:text-white"
+              >
                 Productos
               </Link>
               {product.categorySlug && product.categoryName && (
@@ -242,7 +253,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <span>/</span>
                   <Link
                     href={`/productos?categoria=${encodeURIComponent(product.categorySlug)}`}
-                    className="hover:text-black"
+                    className="hover:text-black dark:hover:text-white"
                   >
                     {product.categoryName}
                   </Link>
@@ -253,7 +264,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <span>/</span>
                   <Link
                     href={`/productos?categoria=${encodeURIComponent(product.categorySlug)}&subcategoria=${encodeURIComponent(product.subcategoryName)}`}
-                    className="hover:text-black"
+                    className="hover:text-black dark:hover:text-white"
                   >
                     {product.subcategoryName}
                   </Link>
@@ -261,11 +272,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               )}
             </nav>
 
-            <h1 className="font-editorial text-[40px] sm:text-[48px] text-[#141414] leading-[1.08]">
+            <h1 className="font-editorial text-[40px] sm:text-[48px] text-[#141414] dark:text-[#F5F2EC] leading-[1.08]">
               {product.displayName ?? product.name}
             </h1>
 
-            <p className="text-[28px] font-bold text-[#141414] pt-1">
+            <p className="text-[28px] font-bold text-[#141414] dark:text-[#F5F2EC] pt-1">
               {formatARS(effectivePrice)}
             </p>
           </div>
@@ -273,9 +284,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {/* Selector de color / variante */}
           {product.variants.length > 0 && (
             <div className="space-y-2.5">
-              <p className="text-[13px] text-[#333333]">
+              <p className="text-[13px] text-[#333333] dark:text-[#A6A199]">
                 Color:{" "}
-                <span className="font-medium text-[#141414]">
+                <span className="font-medium text-[#141414] dark:text-[#F2EFE9]">
                   {selectedVariant?.name}
                 </span>
               </p>
@@ -298,17 +309,17 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       }}
                       className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] transition-colors cursor-pointer ${
                         active
-                          ? "border-[#141414] bg-[#FAFAFA] text-[#141414]"
-                          : "border-[#DEDEDE] text-[#555555] hover:border-[#999999]"
+                          ? "border-[#141414] bg-[#FAFAFA] text-[#141414] dark:border-[#F2EFE9] dark:bg-[#22211E] dark:text-[#F2EFE9]"
+                          : "border-[#DEDEDE] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
                       }`}
                     >
                       <span
-                        className="w-4 h-4 rounded-full border border-black/15 shrink-0"
+                        className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
                         style={{ backgroundColor: variant.colorHex }}
                       />
                       <span>{variant.name}</span>
                       {variant.priceDelta != null && variant.priceDelta !== 0 && (
-                        <span className="text-[11.5px] text-[#666666]">
+                        <span className="text-[11.5px] text-[#666666] dark:text-[#9E9990]">
                           ({variant.priceDelta > 0 ? "+" : ""}
                           {formatARSWhole(variant.priceDelta)})
                         </span>
@@ -323,22 +334,24 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {/* Botones Carrito y WhatsApp */}
           <div className="space-y-3 pt-1">
             <div className="flex items-stretch gap-3">
-              <div className="inline-flex items-center border border-[#D4D4D4]">
+              <div className="inline-flex items-center border border-[#D4D4D4] dark:border-[#34322F]">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
-                  className="w-10 h-11 text-[16px] hover:bg-[#F5F5F5] disabled:opacity-35 cursor-pointer"
+                  className="w-10 h-11 text-[16px] text-[#1c1c1c] dark:text-[#F2EFE9] hover:bg-[#F5F5F5] dark:hover:bg-[#22211F] disabled:opacity-35 cursor-pointer"
                   aria-label="Restar cantidad"
                 >
                   −
                 </button>
-                <span className="w-10 text-center text-[14px]">{quantity}</span>
+                <span className="w-10 text-center text-[14px] text-[#1c1c1c] dark:text-[#F2EFE9]">
+                  {quantity}
+                </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                   disabled={quantity >= maxQty}
-                  className="w-10 h-11 text-[16px] hover:bg-[#F5F5F5] disabled:opacity-35 cursor-pointer"
+                  className="w-10 h-11 text-[16px] text-[#1c1c1c] dark:text-[#F2EFE9] hover:bg-[#F5F5F5] dark:hover:bg-[#22211F] disabled:opacity-35 cursor-pointer"
                   aria-label="Sumar cantidad"
                 >
                   +
@@ -350,7 +363,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 onClick={() =>
                   addItem(product, selectedVariant?.name, quantity)
                 }
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#141414] hover:bg-[#333333] text-white text-[14.5px] font-medium px-6 py-3 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14.5px] font-medium px-6 py-3 transition-colors cursor-pointer"
               >
                 <ShoppingCart className="w-4 h-4" strokeWidth={1.7} />
                 <span>Agregar al carrito</span>
@@ -361,7 +374,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               href={buildWhatsAppUrl(consultMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full text-center border border-[#25D366] bg-[#25D366]/10 text-[#126B34] hover:bg-[#25D366]/20 font-medium text-[14px] py-2.5 px-4 transition-colors"
+              className="flex items-center justify-center gap-2 w-full text-center border border-[#25D366] dark:border-[#25D366]/60 bg-[#25D366]/10 dark:bg-[#25D366]/12 text-[#126B34] dark:text-[#5BE68C] hover:bg-[#25D366]/20 font-medium text-[14px] py-2.5 px-4 transition-colors"
             >
               <MessageCircle className="w-4 h-4" strokeWidth={1.8} />
               <span>Consultar por WhatsApp</span>
@@ -370,32 +383,36 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
           {/* Descripción formateada desde la BD */}
           {product.description && (
-            <div className="border-t border-[#EAEAEA] pt-6">
+            <div className="border-t border-[#EAEAEA] dark:border-[#262523] pt-6">
               {renderFormattedDescription(product.description)}
             </div>
           )}
 
           {/* Ficha técnica (solo si hay datos cargados) */}
           {specRows.length > 0 && (
-            <div className="border-t border-[#EAEAEA] pt-6 space-y-3">
-              <h2 className="text-[12px] uppercase tracking-[0.12em] text-[#141414] font-medium">
+            <div className="border-t border-[#EAEAEA] dark:border-[#262523] pt-6 space-y-3">
+              <h2 className="text-[12px] uppercase tracking-[0.12em] text-[#141414] dark:text-[#F2EFE9] font-medium">
                 Especificaciones
               </h2>
-              <dl className="divide-y divide-[#F0F0F0] text-[13.5px]">
+              <dl className="divide-y divide-[#F0F0F0] dark:divide-[#242321] text-[13.5px]">
                 {specRows.map((row) => (
                   <div
                     key={row.label}
                     className="py-2.5 flex justify-between gap-4"
                   >
-                    <dt className="text-[#666666]">{row.label}</dt>
-                    <dd className="text-[#1c1c1c] text-right">{row.value}</dd>
+                    <dt className="text-[#666666] dark:text-[#9E9990]">
+                      {row.label}
+                    </dt>
+                    <dd className="text-[#1c1c1c] dark:text-[#F2EFE9] text-right">
+                      {row.value}
+                    </dd>
                   </div>
                 ))}
               </dl>
             </div>
           )}
 
-          <div className="bg-[#F6F6F6] p-4 space-y-2 text-[12.5px] text-[#444444]">
+          <div className="bg-[#F6F6F6] dark:bg-[#191817] dark:border dark:border-[#262523] p-4 space-y-2 text-[12.5px] text-[#444444] dark:text-[#B5B0A8]">
             <p className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} />
               Fabricación propia en nuestro taller · garantía directa.

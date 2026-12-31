@@ -40,16 +40,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   return (
     <>
-      <section className="py-10 sm:py-14 bg-white">
+      <section className="py-10 sm:py-14 bg-white dark:bg-[#111111] transition-colors duration-300">
         <div className="container-site">
           <ProductDetailClient product={product} />
         </div>
       </section>
 
       {related.length > 0 && (
-        <section className="py-14 bg-[#FAFAFA] border-t border-[#EFEFEF]">
+        <section className="py-14 bg-[#FAFAFA] dark:bg-[#161615] border-t border-[#EFEFEF] dark:border-[#242321] transition-colors duration-300">
           <div className="container-site">
-            <h2 className="font-editorial text-[34px] sm:text-[40px] text-[#141414] mb-8">
+            <h2 className="font-editorial text-[34px] sm:text-[40px] text-[#141414] dark:text-[#F2EFE9] mb-8">
               También te puede interesar
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">

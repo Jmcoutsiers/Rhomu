@@ -68,28 +68,31 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 backdrop-blur-[1px] flex items-start justify-center pt-16 sm:pt-24 px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white shadow-2xl border border-[#EAEAEA] overflow-hidden"
+        className="w-full max-w-xl bg-white dark:bg-[#171615] shadow-2xl border border-[#EAEAEA] dark:border-[#2C2B28] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#EAEAEA]">
-          <Search className="w-4 h-4 text-[#666666] shrink-0" strokeWidth={1.6} />
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#EAEAEA] dark:border-[#282725]">
+          <Search
+            className="w-4 h-4 text-[#666666] dark:text-[#9E9990] shrink-0"
+            strokeWidth={1.6}
+          />
           <input
             type="search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar lámparas, veladores, cumulus..."
-            className="w-full text-[15px] text-[#1c1c1c] placeholder:text-[#888888] focus:outline-none"
+            className="w-full bg-transparent text-[15px] text-[#1c1c1c] dark:text-[#F2EFE9] placeholder:text-[#888888] dark:placeholder:text-[#7D7870] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar búsqueda"
-            className="p-1 text-[#555555] hover:text-black cursor-pointer"
+            className="p-1 text-[#555555] dark:text-[#A6A199] hover:text-black dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -97,23 +100,23 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
 
         <div className="max-h-[60vh] overflow-y-auto p-4">
           {loading ? (
-            <p className="text-[13.5px] text-[#777777] py-6 text-center">
+            <p className="text-[13.5px] text-[#777777] dark:text-[#9E9990] py-6 text-center">
               Buscando piezas...
             </p>
           ) : results.length === 0 ? (
-            <p className="text-[13.5px] text-[#777777] py-6 text-center">
+            <p className="text-[13.5px] text-[#777777] dark:text-[#9E9990] py-6 text-center">
               No encontramos piezas para &ldquo;{query}&rdquo;.
             </p>
           ) : (
-            <div className="divide-y divide-[#F1F1F1]">
+            <div className="divide-y divide-[#F1F1F1] dark:divide-[#242321]">
               {results.map((product) => (
                 <Link
                   key={product.id}
                   href={`/productos/${product.slug}`}
                   onClick={onClose}
-                  className="flex items-center gap-4 py-3 px-2 hover:bg-[#FAFAFA] transition-colors"
+                  className="flex items-center gap-4 py-3 px-2 hover:bg-[#FAFAFA] dark:hover:bg-[#22211F] transition-colors"
                 >
-                  <div className="relative w-14 h-14 bg-[#EFEFEF] shrink-0 overflow-hidden">
+                  <div className="relative w-14 h-14 bg-[#EFEFEF] dark:bg-[#201F1D] shrink-0 overflow-hidden">
                     {product.images[0] ? (
                       <Image
                         src={product.images[0]}
@@ -123,16 +126,16 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                         className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-[#F4F2EE] font-editorial text-[12px] text-[#7A756C]">
+                      <div className="w-full h-full flex items-center justify-center bg-[#F4F2EE] dark:bg-[#1D1C1A] font-editorial text-[12px] text-[#7A756C] dark:text-[#9E9990]">
                         rhomu
                       </div>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14.5px] text-[#222222] truncate">
+                    <p className="text-[14.5px] text-[#222222] dark:text-[#F2EFE9] truncate">
                       {product.displayName ?? product.name}
                     </p>
-                    <p className="text-[13.5px] font-semibold text-[#141414]">
+                    <p className="text-[13.5px] font-semibold text-[#141414] dark:text-[#D4D0C8]">
                       {formatARS(product.price)}
                     </p>
                   </div>
@@ -143,7 +146,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                   <Link
                     href={`/productos?q=${encodeURIComponent(query.trim())}`}
                     onClick={onClose}
-                    className="text-[13px] font-medium text-[#141414] hover:underline"
+                    className="text-[13px] font-medium text-[#141414] dark:text-[#F2EFE9] hover:underline"
                   >
                     Ver todos los resultados para &ldquo;{query.trim()}&rdquo;
                   </Link>

@@ -50,21 +50,21 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <>
-      <section className="bg-[#111111] text-white py-12 sm:py-14">
+      <section className="bg-[#111111] dark:bg-[#1A1917] dark:border-b dark:border-[#2B2926] text-white py-12 sm:py-14 transition-colors duration-300">
         <div className="container-site">
-          <p className="text-[12px] tracking-[0.11em] uppercase text-white/80">
+          <p className="text-[12px] tracking-[0.11em] uppercase text-white/80 dark:text-[#C5C0B7]">
             {siteConfig.brand.collectionLabel}
           </p>
-          <h1 className="font-editorial text-[42px] sm:text-[56px] leading-[1.05] mt-2">
+          <h1 className="font-editorial text-[42px] sm:text-[56px] leading-[1.05] text-white dark:text-[#F5F2EC] mt-2">
             {heading}
           </h1>
-          <p className="text-[14.5px] text-white/80 mt-2.5 max-w-xl">
+          <p className="text-[14.5px] text-white/80 dark:text-[#B5B0A8] mt-2.5 max-w-xl">
             {subtitle}
           </p>
         </div>
       </section>
 
-      <section className="py-12 sm:py-14 bg-white">
+      <section className="py-12 sm:py-14 bg-white dark:bg-[#111111] transition-colors duration-300">
         <div className="container-site">
           <ProductCatalogClient
             initialProducts={products}

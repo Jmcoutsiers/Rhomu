@@ -204,7 +204,7 @@ export function ProductCatalogClient({
   return (
     <div>
       {/* Barra de filtros editorial */}
-      <div className="flex flex-col gap-4 pb-8 border-b border-[#EAEAEA]">
+      <div className="flex flex-col gap-4 pb-8 border-b border-[#EAEAEA] dark:border-[#262523]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -216,8 +216,8 @@ export function ProductCatalogClient({
               }}
               className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
                 selectedCategory === "todos" && selectedCollection === "todas"
-                  ? "bg-[#141414] text-white"
-                  : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7]"
+                  ? "bg-[#141414] text-white dark:bg-[#F2EFE9] dark:text-[#141414]"
+                  : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7] dark:bg-[#1F1E1C] dark:text-[#D4D0C8] dark:hover:bg-[#2A2825]"
               }`}
             >
               Todos
@@ -235,8 +235,8 @@ export function ProductCatalogClient({
                   }}
                   className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#141414] text-white"
-                      : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7]"
+                      ? "bg-[#141414] text-white dark:bg-[#F2EFE9] dark:text-[#141414]"
+                      : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7] dark:bg-[#1F1E1C] dark:text-[#D4D0C8] dark:hover:bg-[#2A2825]"
                   }`}
                 >
                   {cat.name}
@@ -244,7 +244,10 @@ export function ProductCatalogClient({
               );
             })}
 
-            <span className="hidden sm:inline-block h-5 w-px bg-[#DCDCDC] mx-1" aria-hidden="true" />
+            <span
+              className="hidden sm:inline-block h-5 w-px bg-[#DCDCDC] dark:bg-[#33312E] mx-1"
+              aria-hidden="true"
+            />
 
             <button
               type="button"
@@ -256,7 +259,7 @@ export function ProductCatalogClient({
               className={`px-4 py-2 text-[13.5px] border transition-colors cursor-pointer ${
                 selectedCollection === "estrenos"
                   ? "border-[#C44A1C] bg-[#C44A1C] text-white"
-                  : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414]"
+                  : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414] dark:border-[#34322F] dark:bg-[#171615] dark:text-[#D4D0C8] dark:hover:border-[#E8E4DC]"
               }`}
             >
               Estrenos
@@ -272,7 +275,7 @@ export function ProductCatalogClient({
               className={`px-4 py-2 text-[13.5px] border transition-colors cursor-pointer ${
                 selectedCollection === "populares"
                   ? "border-[#C44A1C] bg-[#C44A1C] text-white"
-                  : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414]"
+                  : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414] dark:border-[#34322F] dark:bg-[#171615] dark:text-[#D4D0C8] dark:hover:border-[#E8E4DC]"
               }`}
             >
               Populares
@@ -285,14 +288,14 @@ export function ProductCatalogClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filtrar por nombre..."
-              className="border border-[#D8D8D8] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] placeholder:text-[#888888] focus:outline-none focus:border-[#141414] sm:w-52"
+              className="border border-[#D8D8D8] dark:border-[#34322F] bg-white dark:bg-[#171615] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] placeholder:text-[#888888] dark:placeholder:text-[#7D7870] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC] sm:w-52"
             />
 
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as ProductSortOption)}
               aria-label="Ordenar piezas"
-              className="border border-[#D8D8D8] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] bg-white focus:outline-none focus:border-[#141414]"
+              className="border border-[#D8D8D8] dark:border-[#34322F] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] bg-white dark:bg-[#171615] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC]"
             >
               <option value="featured">Destacados</option>
               <option value="newest">Más recientes</option>
@@ -310,8 +313,8 @@ export function ProductCatalogClient({
               onClick={() => setSelectedSubcategory("todas")}
               className={`px-3 py-1 text-[12.5px] border transition-colors cursor-pointer ${
                 selectedSubcategory === "todas"
-                  ? "border-[#141414] bg-[#141414] text-white"
-                  : "border-[#DCDCDC] text-[#555555] hover:border-[#999999]"
+                  ? "border-[#141414] bg-[#141414] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141414]"
+                  : "border-[#DCDCDC] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
               }`}
             >
               Todas las subcategorías
@@ -327,8 +330,8 @@ export function ProductCatalogClient({
                   onClick={() => setSelectedSubcategory(sub.id)}
                   className={`px-3 py-1 text-[12.5px] border transition-colors cursor-pointer ${
                     active
-                      ? "border-[#141414] bg-[#141414] text-white"
-                      : "border-[#DCDCDC] text-[#555555] hover:border-[#999999]"
+                      ? "border-[#141414] bg-[#141414] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141414]"
+                      : "border-[#DCDCDC] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
                   }`}
                 >
                   {sub.name}
@@ -338,7 +341,7 @@ export function ProductCatalogClient({
           </div>
         )}
 
-        <p className="text-[12.5px] text-[#777777]">
+        <p className="text-[12.5px] text-[#777777] dark:text-[#9E9990]">
           {filteredProducts.length}{" "}
           {filteredProducts.length === 1 ? "pieza" : "piezas"}
           {selectedCollection !== "todas" ||
@@ -353,17 +356,17 @@ export function ProductCatalogClient({
       {/* Grilla de resultados */}
       {initialProducts.length === 0 ? (
         <div className="py-20 text-center">
-          <p className="font-editorial text-[30px] text-[#222222]">
+          <p className="font-editorial text-[30px] text-[#222222] dark:text-[#F2EFE9]">
             Catálogo en preparación
           </p>
-          <p className="text-[14px] text-[#666666] mt-2">
+          <p className="text-[14px] text-[#666666] dark:text-[#9E9990] mt-2">
             Todavía no hay piezas publicadas. Escribinos por WhatsApp para
             consultar modelos disponibles o diseños a medida.
           </p>
         </div>
       ) : filteredProducts.length === 0 ? (
         <div className="py-20 text-center">
-          <p className="font-editorial text-[30px] text-[#222222]">
+          <p className="font-editorial text-[30px] text-[#222222] dark:text-[#F2EFE9]">
             {selectedCollection === "estrenos" &&
             selectedCategory === "todos" &&
             !query.trim()
@@ -374,7 +377,7 @@ export function ProductCatalogClient({
                 ? "Todavía no hay piezas marcadas como populares"
                 : "No encontramos piezas con ese criterio"}
           </p>
-          <p className="text-[14px] text-[#666666] mt-2">
+          <p className="text-[14px] text-[#666666] dark:text-[#9E9990] mt-2">
             {selectedCollection !== "todas" &&
             selectedCategory === "todos" &&
             !query.trim()
@@ -389,7 +392,7 @@ export function ProductCatalogClient({
               setSelectedSubcategory("todas");
               setQuery("");
             }}
-            className="mt-6 bg-[#141414] text-white text-[13.5px] px-6 py-2.5 cursor-pointer"
+            className="mt-6 bg-[#141414] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] px-6 py-2.5 cursor-pointer transition-colors"
           >
             Ver toda la colección
           </button>

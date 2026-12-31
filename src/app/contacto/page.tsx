@@ -54,15 +54,15 @@ const WHATSAPP_CHANNELS = [
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-[#F4EFE6] py-14 sm:py-18">
+      <section className="bg-[#F4EFE6] dark:bg-[#1C1A17] dark:border-b dark:border-[#2B2823] py-14 sm:py-18 transition-colors duration-300">
         <div className="container-site max-w-3xl text-center">
-          <p className="text-[12px] uppercase tracking-[0.14em] text-[#55534E]">
+          <p className="text-[12px] uppercase tracking-[0.14em] text-[#55534E] dark:text-[#A6A096]">
             Atención directa desde el taller
           </p>
-          <h1 className="font-editorial text-[44px] sm:text-[60px] text-[#22211F] leading-[1.05] mt-2.5">
+          <h1 className="font-editorial text-[44px] sm:text-[60px] text-[#22211F] dark:text-[#F5F2EC] leading-[1.05] mt-2.5">
             Hablemos de tu espacio
           </h1>
-          <p className="mt-4 text-[15px] text-[#3F3E3B] leading-relaxed max-w-xl mx-auto">
+          <p className="mt-4 text-[15px] text-[#3F3E3B] dark:text-[#C5C0B7] leading-relaxed max-w-xl mx-auto">
             Elegí el motivo de tu consulta y te respondemos directamente por
             WhatsApp, sin formularios largos ni esperas.
           </p>
@@ -73,7 +73,7 @@ export default function ContactPage() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-[#141414] hover:bg-[#333333] text-white text-[14px] font-medium px-7 py-3.5 transition-colors"
+              className="inline-flex items-center gap-2.5 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14px] font-medium px-7 py-3.5 transition-colors"
             >
               <MessageCircle className="w-4 h-4" strokeWidth={1.7} />
               <span>Escribir ahora por WhatsApp</span>
@@ -82,14 +82,17 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section id="personalizado" className="py-14 sm:py-16 bg-white">
+      <section
+        id="personalizado"
+        className="py-14 sm:py-16 bg-white dark:bg-[#111111] transition-colors duration-300"
+      >
         <div className="container-site grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-4">
             <div className="pb-2">
-              <p className="text-[11.5px] uppercase tracking-[0.14em] text-[#777777]">
+              <p className="text-[11.5px] uppercase tracking-[0.14em] text-[#777777] dark:text-[#9E9990]">
                 Canales de WhatsApp
               </p>
-              <h2 className="font-editorial text-[34px] sm:text-[38px] text-[#141414] mt-1">
+              <h2 className="font-editorial text-[34px] sm:text-[38px] text-[#141414] dark:text-[#F2EFE9] mt-1">
                 ¿En qué te podemos ayudar?
               </h2>
             </div>
@@ -103,31 +106,34 @@ export default function ContactPage() {
                     href={buildWhatsAppUrl(item.message)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group block border border-[#E7E4DE] hover:border-[#141414] bg-white hover:bg-[#FAF8F4] p-6 transition-all duration-200"
+                    className="group block border border-[#E7E4DE] hover:border-[#141414] dark:border-[#2B2926] dark:hover:border-[#E8E4DC] bg-white hover:bg-[#FAF8F4] dark:bg-[#171615] dark:hover:bg-[#1F1D1A] p-6 transition-all duration-200"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-4">
-                        <span className="w-10 h-10 bg-[#F4EFE6] text-[#1C1C1C] flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-10 h-10 bg-[#F4EFE6] dark:bg-[#25221D] text-[#1C1C1C] dark:text-[#F2EFE9] flex items-center justify-center shrink-0 mt-0.5">
                           <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
                         </span>
                         <div className="space-y-1.5">
-                          <p className="text-[11px] uppercase tracking-[0.13em] text-[#7A756C]">
+                          <p className="text-[11px] uppercase tracking-[0.13em] text-[#7A756C] dark:text-[#9E9990]">
                             {item.eyebrow}
                           </p>
-                          <h3 className="font-editorial text-[26px] sm:text-[28px] text-[#141414] leading-tight">
+                          <h3 className="font-editorial text-[26px] sm:text-[28px] text-[#141414] dark:text-[#F2EFE9] leading-tight">
                             {item.title}
                           </h3>
-                          <p className="text-[14px] text-[#555555] leading-relaxed">
+                          <p className="text-[14px] text-[#555555] dark:text-[#B5B0A8] leading-relaxed">
                             {item.description}
                           </p>
-                          <span className="inline-flex items-center gap-1.5 pt-2 text-[13.5px] font-medium text-[#141414] group-hover:underline underline-offset-4">
-                            <MessageCircle className="w-3.5 h-3.5 text-[#1B8A45]" strokeWidth={1.8} />
+                          <span className="inline-flex items-center gap-1.5 pt-2 text-[13.5px] font-medium text-[#141414] dark:text-[#F2EFE9] group-hover:underline underline-offset-4">
+                            <MessageCircle
+                              className="w-3.5 h-3.5 text-[#1B8A45] dark:text-[#5BE68C]"
+                              strokeWidth={1.8}
+                            />
                             <span>{item.cta}</span>
                           </span>
                         </div>
                       </div>
                       <ArrowUpRight
-                        className="w-5 h-5 text-[#888888] group-hover:text-[#141414] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-1"
+                        className="w-5 h-5 text-[#888888] dark:text-[#847F77] group-hover:text-[#141414] dark:group-hover:text-[#F2EFE9] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-1"
                         strokeWidth={1.5}
                       />
                     </div>
@@ -138,7 +144,7 @@ export default function ContactPage() {
           </div>
 
           <div id="taller" className="lg:col-span-5 space-y-6">
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFEF]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFEF] dark:bg-[#1A1A1A]">
               <Image
                 src="/images/categories/cat-taller.jpg"
                 alt="Textura de impresión 3D en nuestro taller"
@@ -148,19 +154,19 @@ export default function ContactPage() {
               />
             </div>
 
-            <div className="bg-[#F6F6F6] p-6 sm:p-7 space-y-3.5">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#777777]">
+            <div className="bg-[#F6F6F6] dark:bg-[#181716] dark:border dark:border-[#282725] p-6 sm:p-7 space-y-3.5">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#777777] dark:text-[#9E9990]">
                 Nuestro taller
               </p>
-              <h3 className="font-editorial text-[30px] text-[#141414] leading-tight">
+              <h3 className="font-editorial text-[30px] text-[#141414] dark:text-[#F2EFE9] leading-tight">
                 Fabricación propia
               </h3>
-              <p className="text-[14px] text-[#555555] leading-relaxed">
+              <p className="text-[14px] text-[#555555] dark:text-[#B5B0A8] leading-relaxed">
                 Cada luminaria nace desde cero en nuestro taller en{" "}
                 {siteConfig.brand.city}. Trabajamos en series cortas para cuidar
                 cada capa, proporción y terminación.
               </p>
-              <div className="pt-2 border-t border-[#E6E6E6] space-y-1 text-[13.5px] text-[#333333]">
+              <div className="pt-2 border-t border-[#E6E6E6] dark:border-[#2A2825] space-y-1 text-[13.5px] text-[#333333] dark:text-[#D4D0C8]">
                 <p>Email: {siteConfig.brand.email}</p>
               </div>
               <a
@@ -169,7 +175,7 @@ export default function ContactPage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full mt-2 bg-[#141414] hover:bg-[#333333] text-white text-[13.5px] font-medium px-5 py-3 transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full mt-2 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] font-medium px-5 py-3 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" strokeWidth={1.7} />
                 <span>Hablar directo por WhatsApp</span>

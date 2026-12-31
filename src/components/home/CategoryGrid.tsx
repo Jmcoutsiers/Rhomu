@@ -8,7 +8,10 @@ interface CategoryGridProps {
 
 export function CategoryGrid({ categories }: CategoryGridProps) {
   return (
-    <section className="py-12 sm:py-14 bg-white" aria-label="Categorías destacadas">
+    <section
+      className="py-12 sm:py-14 bg-white dark:bg-[#111111] transition-colors duration-300"
+      aria-label="Categorías destacadas"
+    >
       <div className="container-site">
         <div
           className={`grid gap-4 sm:gap-6 ${

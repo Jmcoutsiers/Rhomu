@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: #ffffff;
   --color-foreground: #1c1c1c;
@@ -19,6 +21,23 @@
   --font-brand: var(--font-space-mono), ui-monospace, monospace;
 }
 
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-background: #111111;
+  --color-foreground: #f2efe9;
+  --color-ink: #f5f2ec;
+  --color-charcoal: #d4d0c8;
+  --color-muted: #9e9990;
+  --color-border: #282725;
+  --color-surface-card: #1a1a1a;
+  --color-surface-trust: #171716;
+  --color-surface-cream: #1d1b18;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -31,6 +50,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     overflow-x: clip;
+    transition: background-color 250ms ease, color 250ms ease;
   }
 }
 
