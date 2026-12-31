@@ -19,7 +19,7 @@ export const siteConfig = {
       "Hola! Quisiera hacer una consulta sobre las piezas de iluminación.",
   },
   social: {
-    instagram: "https://www.instagram.com/rhomudesing?lqvp=dzF1MnQ4ZXpwM3Zj",
+    instagram: "https://www.instagram.com/rhomudesing/",
     instagramHandle: "@rhomudesing",
     tiktok: "https://www.tiktok.com/@rhomu.arg",
     tiktokHandle: "@rhomu.arg",

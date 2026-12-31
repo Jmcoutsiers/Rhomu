@@ -41,11 +41,11 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                 />
               )}
               <div
-                className="absolute inset-0 bg-black/15 group-hover:bg-black/25 transition-colors duration-300"
+                className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/28 to-black/18 group-hover:from-black/50 group-hover:via-black/38 group-hover:to-black/25 transition-colors duration-300"
                 aria-hidden="true"
               />
               <div className="absolute inset-0 flex items-center justify-center p-4">
-                <span className="font-editorial text-white text-[30px] sm:text-[40px] lg:text-[44px] leading-[1.08] text-center drop-shadow-[0_1px_12px_rgba(0,0,0,0.32)]">
+                <span className="font-editorial text-white text-[30px] sm:text-[40px] lg:text-[44px] leading-[1.08] text-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
                   {category.displayLines.map((line) => (
                     <span key={line} className="block">
                       {line}

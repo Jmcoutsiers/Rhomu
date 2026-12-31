@@ -3,6 +3,7 @@ export interface CartItem {
   slug: string;
   name: string;
   image: string;
+  darkImage?: string | null;
   unitPrice: number;
   quantity: number;
   variantName?: string;

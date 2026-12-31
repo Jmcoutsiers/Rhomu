@@ -119,7 +119,7 @@ export function Footer({ categories }: FooterProps) {
       </div>
 
       <div className="border-t border-[#F0F0F0] dark:border-[#22211F]">
-        <div className="container-site py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[#777777] dark:text-[#847F77]">
+        <div className="container-site pt-5 pb-20 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[#777777] dark:text-[#847F77]">
           <p>
             © {new Date().getFullYear()} {siteConfig.brand.name}. Todos los
             derechos reservados.

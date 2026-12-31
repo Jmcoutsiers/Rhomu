@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Search, X } from "lucide-react";
 import type { Product } from "@/types/product";
-import { formatARS } from "@/lib/format";
+import { formatARSDisplay } from "@/lib/format";
 
 interface SearchModalProps {
   open: boolean;
@@ -81,7 +81,9 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             strokeWidth={1.6}
           />
           <input
-            type="search"
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -116,7 +118,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                   onClick={onClose}
                   className="flex items-center gap-4 py-3 px-2 hover:bg-[#FAFAFA] dark:hover:bg-[#22211F] transition-colors"
                 >
-                  <div className="relative w-14 h-14 bg-[#EFEFEF] dark:bg-[#201F1D] shrink-0 overflow-hidden">
+                  <div className="relative w-14 h-14 bg-[#EFEFEF] dark:bg-[#201F1D] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] shrink-0 overflow-hidden">
                     {product.images[0] ? (
                       product.darkImages?.[0] ? (
                         <>
@@ -125,7 +127,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                             alt={product.name}
                             fill
                             sizes="56px"
-                            className="object-cover transition-opacity duration-300 theme-only-light"
+                            className="object-cover theme-only-light"
                           />
                           <Image
                             src={product.darkImages[0]}
@@ -155,7 +157,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                       {product.displayName ?? product.name}
                     </p>
                     <p className="text-[13.5px] font-semibold text-[#141414] dark:text-[#D4D0C8]">
-                      {formatARS(product.price)}
+                      {formatARSDisplay(product.price)}
                     </p>
                   </div>
                 </Link>

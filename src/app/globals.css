@@ -50,7 +50,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     overflow-x: clip;
-    transition: background-color 250ms ease, color 250ms ease;
+    transition: background-color 300ms ease, color 300ms ease;
   }
 }
 
@@ -76,39 +76,57 @@
   }
 }
 
-/* Intercambio inverso claro/oscuro en hover y cambio de tema (sin parpadeo en hidratación) */
+/* Intercambio inverso claro/oscuro en hover (solo mouse/trackpad) y cambio de tema.
+ * La capa base permanece siempre en opacity: 1 y solo transiciona la capa superior (dark),
+ * eliminando el "bache" del 25% de transparencia a mitad del crossfade y el :hover pegajoso en mobile. */
+.theme-swap-base,
 .theme-swap-light {
   opacity: 1;
 }
-.group:hover .theme-swap-light {
-  opacity: 0;
-}
-.dark .theme-swap-light {
-  opacity: 0;
-}
-.dark .group:hover .theme-swap-light {
-  opacity: 1;
-}
 
+.theme-swap-overlay,
 .theme-swap-dark {
   opacity: 0;
 }
-.group:hover .theme-swap-dark {
-  opacity: 1;
-}
+
+.dark .theme-swap-overlay,
 .dark .theme-swap-dark {
   opacity: 1;
 }
-.dark .group:hover .theme-swap-dark {
+
+/* Toggle manual (ej. botón "Ver en oscuro / Ver en claro" en detalle de producto) */
+.swap-forced .theme-swap-overlay,
+.swap-forced .theme-swap-dark {
+  opacity: 1;
+}
+.dark .swap-forced .theme-swap-overlay,
+.dark .swap-forced .theme-swap-dark {
   opacity: 0;
 }
 
-/* Variante solo dependiente del tema activo (sin hover), ej. miniaturas y buscador */
+@media (hover: hover) and (pointer: fine) {
+  .swap-trigger:hover .theme-swap-overlay,
+  .swap-trigger:hover .theme-swap-dark {
+    opacity: 1;
+  }
+  .dark .swap-trigger:hover .theme-swap-overlay,
+  .dark .swap-trigger:hover .theme-swap-dark {
+    opacity: 0;
+  }
+  /* Si el usuario activó el toggle manual, hacer hover vuelve a mostrar la vista contraria */
+  .swap-trigger.swap-forced:hover .theme-swap-overlay,
+  .swap-trigger.swap-forced:hover .theme-swap-dark {
+    opacity: 0;
+  }
+  .dark .swap-trigger.swap-forced:hover .theme-swap-overlay,
+  .dark .swap-trigger.swap-forced:hover .theme-swap-dark {
+    opacity: 1;
+  }
+}
+
+/* Variante solo dependiente del tema activo (sin hover), ej. miniaturas, buscador y carrito */
 .theme-only-light {
   opacity: 1;
-}
-.dark .theme-only-light {
-  opacity: 0;
 }
 .theme-only-dark {
   opacity: 0;

@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   Check,
   ChevronLeft,
   ChevronRight,
-  MessageCircle,
+  Moon,
   ShieldCheck,
   ShoppingCart,
+  Sun,
   ZoomIn,
 } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
@@ -20,8 +21,13 @@ import "yet-another-react-lightbox/plugins/thumbnails.css";
 import type { Product } from "@/types/product";
 import { MAX_CART_ITEM_QUANTITY, useCart } from "@/context/cart-context";
 import { useTheme } from "@/context/theme-context";
-import { buildWhatsAppUrl, formatARS, formatARSWhole } from "@/lib/format";
+import {
+  buildWhatsAppUrl,
+  formatARSDisplay,
+  formatARSWhole,
+} from "@/lib/format";
 import { siteConfig } from "@/config/site";
+import { WhatsAppIcon } from "@/components/layout/SocialIcons";
 
 interface ProductDetailClientProps {
   product: Product;
@@ -102,6 +108,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [previewOpposite, setPreviewOpposite] = useState(false);
+  const [isImageHovered, setIsImageHovered] = useState(false);
+  const [lightboxForceOpposite, setLightboxForceOpposite] = useState(false);
+
+  // Al cambiar el tema global, reseteamos la vista manual para acompañar el tema elegido
+  useEffect(() => {
+    setPreviewOpposite(false);
+  }, [isDark]);
 
   const selectedVariant =
     product.variants.find((v) => v.id === selectedVariantId) ??
@@ -113,9 +127,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const activeImage = product.images[selectedImageIdx] ?? product.images[0];
   const activeDarkImage = product.darkImages?.[selectedImageIdx] ?? null;
   const hasMultipleImages = product.images.length > 1;
+  const hasMultipleVariants = product.variants.length > 1;
 
+  // Vista que se muestra en el Lightbox: respeta tanto el toggle manual como el hover activo al hacer clic en la foto
+  const lightboxUsesDark = isDark !== lightboxForceOpposite;
   const slides = product.images.map((src, idx) => ({
-    src: isDark ? (product.darkImages?.[idx] ?? src) : src,
+    src: lightboxUsesDark ? (product.darkImages?.[idx] ?? src) : src,
     alt: `${product.displayName ?? product.name} — imagen ${idx + 1}`,
   }));
 
@@ -130,37 +147,60 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const consultMessage = [
     `Hola ${siteConfig.brand.name}! Quiero consultar por "${product.displayName ?? product.name}"`,
     selectedVariant ? `Color: ${selectedVariant.name}` : null,
-    `Precio publicado: ${formatARS(effectivePrice)}`,
+    `Precio publicado: ${formatARSDisplay(effectivePrice)}`,
   ]
     .filter(Boolean)
     .join(" · ");
 
+  function selectImageAndSyncVariant(nextIdx: number) {
+    setSelectedImageIdx(nextIdx);
+    if (hasMultipleVariants && nextIdx < product.variants.length) {
+      setSelectedVariantId(product.variants[nextIdx].id);
+    }
+  }
+
   function handlePrevImage() {
     if (!hasMultipleImages) return;
-    setSelectedImageIdx((prev) =>
-      prev === 0 ? product.images.length - 1 : prev - 1
-    );
+    const nextIdx =
+      selectedImageIdx === 0 ? product.images.length - 1 : selectedImageIdx - 1;
+    selectImageAndSyncVariant(nextIdx);
   }
 
   function handleNextImage() {
     if (!hasMultipleImages) return;
-    setSelectedImageIdx((prev) =>
-      prev === product.images.length - 1 ? 0 : prev + 1
-    );
+    const nextIdx =
+      selectedImageIdx === product.images.length - 1 ? 0 : selectedImageIdx + 1;
+    selectImageAndSyncVariant(nextIdx);
   }
+
+  function openLightbox(fromImageClick: boolean) {
+    const showingOpposite =
+      Boolean(activeDarkImage) &&
+      (previewOpposite !== (fromImageClick && isImageHovered));
+    setLightboxForceOpposite(showingOpposite);
+    setLightboxOpen(true);
+  }
+
+  const currentlyShowingDarkWithoutHover = isDark !== previewOpposite;
 
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         {/* Galería interactiva con zoom (yet-another-react-lightbox) */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] overflow-hidden group transition-colors duration-300">
+          <div className="relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] overflow-hidden transition-colors duration-300">
             {activeImage ? (
               <>
                 <button
                   type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  className="relative block w-full h-full cursor-zoom-in focus:outline-none"
+                  onClick={() => openLightbox(true)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setIsImageHovered(true);
+                  }}
+                  onPointerLeave={() => setIsImageHovered(false)}
+                  className={`swap-trigger group/media relative block w-full h-full cursor-zoom-in focus:outline-none ${
+                    previewOpposite ? "swap-forced" : ""
+                  }`}
                   aria-label="Ampliar foto con zoom"
                 >
                   {activeDarkImage ? (
@@ -171,7 +211,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                         fill
                         priority
                         sizes="(max-width: 1024px) 100vw, 58vw"
-                        className="object-cover object-center transition-all duration-500 ease-out theme-swap-light group-hover:scale-[1.03]"
+                        className="object-cover object-center transition-transform duration-500 ease-out theme-swap-base group-hover/media:scale-[1.03]"
                       />
                       <Image
                         src={activeDarkImage}
@@ -179,7 +219,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                         fill
                         priority
                         sizes="(max-width: 1024px) 100vw, 58vw"
-                        className="object-cover object-center transition-all duration-500 ease-out theme-swap-dark group-hover:scale-[1.03]"
+                        className="object-cover object-center transition-[opacity,transform] duration-500 ease-out theme-swap-overlay group-hover/media:scale-[1.03]"
                       />
                     </>
                   ) : (
@@ -189,13 +229,42 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      className="object-cover object-center transition-transform duration-500 ease-out group-hover/media:scale-[1.03]"
                     />
                   )}
-                  <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/90 dark:bg-[#181817]/90 backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-opacity group-hover:bg-white dark:group-hover:bg-[#181817]">
-                    <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.7} />
-                    <span>Ampliar</span>
-                  </span>
+                </button>
+
+                {/* Botón discreto para alternar vista clara/oscura (clave en mobile/touch y útil en desktop) */}
+                {activeDarkImage && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewOpposite((prev) => !prev)}
+                    className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white dark:bg-[#181817]/90 dark:hover:bg-[#181817] backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                    aria-pressed={previewOpposite}
+                  >
+                    {currentlyShowingDarkWithoutHover ? (
+                      <>
+                        <Sun className="w-3.5 h-3.5" strokeWidth={1.7} />
+                        <span>Vista clara</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-3.5 h-3.5" strokeWidth={1.7} />
+                        <span>Vista oscura</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {/* Botón Ampliar aislado del hover de la foto */}
+                <button
+                  type="button"
+                  onClick={() => openLightbox(false)}
+                  className="absolute bottom-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white dark:bg-[#181817]/90 dark:hover:bg-[#181817] backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                  aria-label="Ampliar foto con zoom"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.7} />
+                  <span>Ampliar</span>
                 </button>
 
                 {hasMultipleImages && (
@@ -204,7 +273,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       type="button"
                       onClick={handlePrevImage}
                       aria-label="Foto anterior"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -212,7 +281,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       type="button"
                       onClick={handleNextImage}
                       aria-label="Foto siguiente"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -239,7 +308,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <button
                     key={`${url}-${idx}`}
                     type="button"
-                    onClick={() => setSelectedImageIdx(idx)}
+                    onClick={() => selectImageAndSyncVariant(idx)}
                     className={`relative aspect-square overflow-hidden border transition-colors cursor-pointer ${
                       idx === selectedImageIdx
                         ? "border-[#141414] ring-1 ring-[#141414] dark:border-[#F2EFE9] dark:ring-[#F2EFE9]"
@@ -254,7 +323,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                           alt={`${product.name} vista ${idx + 1}`}
                           fill
                           sizes="120px"
-                          className="object-cover transition-opacity duration-300 theme-only-light"
+                          className="object-cover theme-only-light"
                         />
                         <Image
                           src={darkThumb}
@@ -323,7 +392,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </h1>
 
             <p className="text-[28px] font-bold text-[#141414] dark:text-[#F5F2EC] pt-1">
-              {formatARS(effectivePrice)}
+              {formatARSDisplay(effectivePrice)}
             </p>
           </div>
 
@@ -336,44 +405,55 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   {selectedVariant?.name}
                 </span>
               </p>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {product.variants.map((variant, variantIdx) => {
-                  const active = variant.id === selectedVariant?.id;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedVariantId(variant.id);
-                        setQuantity(1);
-                        if (
-                          product.variants.length === product.images.length &&
-                          variantIdx < product.images.length
-                        ) {
-                          setSelectedImageIdx(variantIdx);
-                        }
-                      }}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] transition-colors cursor-pointer ${
-                        active
-                          ? "border-[#141414] bg-[#FAFAFA] text-[#141414] dark:border-[#F2EFE9] dark:bg-[#22211E] dark:text-[#F2EFE9]"
-                          : "border-[#DEDEDE] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
-                      }`}
-                    >
-                      <span
-                        className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
-                        style={{ backgroundColor: variant.colorHex }}
-                      />
-                      <span>{variant.name}</span>
-                      {variant.priceDelta != null && variant.priceDelta !== 0 && (
-                        <span className="text-[11.5px] text-[#666666] dark:text-[#9E9990]">
-                          ({variant.priceDelta > 0 ? "+" : ""}
-                          {formatARSWhole(variant.priceDelta)})
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+
+              {hasMultipleVariants ? (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {product.variants.map((variant, variantIdx) => {
+                    const active = variant.id === selectedVariant?.id;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVariantId(variant.id);
+                          setQuantity(1);
+                          if (variantIdx < product.images.length) {
+                            setSelectedImageIdx(variantIdx);
+                          }
+                        }}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] transition-colors cursor-pointer ${
+                          active
+                            ? "border-[#141414] bg-[#FAFAFA] text-[#141414] dark:border-[#F2EFE9] dark:bg-[#22211E] dark:text-[#F2EFE9]"
+                            : "border-[#DEDEDE] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
+                        }`}
+                      >
+                        <span
+                          className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                          style={{ backgroundColor: variant.colorHex }}
+                        />
+                        <span>{variant.name}</span>
+                        {variant.priceDelta != null &&
+                          variant.priceDelta !== 0 && (
+                            <span className="text-[11.5px] text-[#666666] dark:text-[#9E9990]">
+                              ({variant.priceDelta > 0 ? "+" : ""}
+                              {formatARSWhole(variant.priceDelta)})
+                            </span>
+                          )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                selectedVariant && (
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#EAEAEA] dark:border-[#2C2A27] bg-[#FAFAFA] dark:bg-[#191817] text-[13px] text-[#333333] dark:text-[#D4D0C8]">
+                    <span
+                      className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                      style={{ backgroundColor: selectedVariant.colorHex }}
+                    />
+                    <span>{selectedVariant.name}</span>
+                  </div>
+                )
+              )}
             </div>
           )}
 
@@ -420,9 +500,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               href={buildWhatsAppUrl(consultMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full text-center border border-[#25D366] dark:border-[#25D366]/60 bg-[#25D366]/10 dark:bg-[#25D366]/12 text-[#126B34] dark:text-[#5BE68C] hover:bg-[#25D366]/20 font-medium text-[14px] py-2.5 px-4 transition-colors"
+              className="flex items-center justify-center gap-2 w-full text-center border border-[#DCDCDC] hover:border-[#141414] dark:border-[#34322F] dark:hover:border-[#E8E4DC] bg-white hover:bg-[#FAF8F4] dark:bg-[#171615] dark:hover:bg-[#1F1D1A] text-[#141414] dark:text-[#F2EFE9] font-medium text-[14px] py-2.5 px-4 transition-colors"
             >
-              <MessageCircle className="w-4 h-4" strokeWidth={1.8} />
+              <WhatsAppIcon className="w-[18px] h-[18px] text-[#1B8A45] dark:text-[#5BE68C] shrink-0" />
               <span>Consultar por WhatsApp</span>
             </a>
           </div>
@@ -479,6 +559,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           index={selectedImageIdx}
           slides={slides}
           plugins={hasMultipleImages ? [Zoom, Thumbnails] : [Zoom]}
+          labels={{
+            Close: "Cerrar",
+            Previous: "Anterior",
+            Next: "Siguiente",
+            "Zoom in": "Acercar",
+            "Zoom out": "Alejar",
+          }}
           zoom={{
             maxZoomPixelRatio: 3,
             zoomInMultiplier: 2,
@@ -504,7 +591,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               : undefined
           }
           on={{
-            view: ({ index }) => setSelectedImageIdx(index),
+            view: ({ index }) => selectImageAndSyncVariant(index),
           }}
         />
       )}

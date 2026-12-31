@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/types/product";
-import { formatARS } from "@/lib/format";
+import { formatARSDisplay } from "@/lib/format";
 import { useCart } from "@/context/cart-context";
 
 interface ProductCardProps {
@@ -15,12 +15,14 @@ export function ProductCard({ product }: ProductCardProps) {
   const coverImage = product.images[0];
   const coverDarkImage = product.darkImages?.[0] ?? null;
   const fallbackHoverImage = !coverDarkImage ? product.images[1] : null;
+  const categoryLabel = product.subcategoryName ?? product.categoryName ?? null;
+  const hasMultipleVariants = product.variants.length > 1;
 
   return (
-    <article className="group flex flex-col h-full">
+    <article className="flex flex-col h-full">
       <Link
         href={`/productos/${product.slug}`}
-        className="relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] overflow-hidden block transition-colors duration-300"
+        className="swap-trigger group/media relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] overflow-hidden block transition-colors duration-300"
       >
         {coverImage ? (
           coverDarkImage ? (
@@ -30,14 +32,14 @@ export function ProductCard({ product }: ProductCardProps) {
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover object-center transition-all duration-500 ease-out theme-swap-light group-hover:scale-[1.03]"
+                className="object-cover object-center transition-transform duration-500 ease-out theme-swap-base group-hover/media:scale-[1.03]"
               />
               <Image
                 src={coverDarkImage}
                 alt={`${product.name} — vista oscura`}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover object-center transition-all duration-500 ease-out theme-swap-dark group-hover:scale-[1.03]"
+                className="object-cover object-center transition-[opacity,transform] duration-500 ease-out theme-swap-overlay group-hover/media:scale-[1.03]"
               />
             </>
           ) : (
@@ -47,11 +49,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className={`object-cover object-center transition-all duration-500 ease-out ${
-                  fallbackHoverImage
-                    ? "opacity-100 group-hover:opacity-0"
-                    : "group-hover:scale-[1.04]"
-                }`}
+                className="object-cover object-center transition-transform duration-500 ease-out group-hover/media:scale-[1.03]"
               />
               {fallbackHoverImage && (
                 <Image
@@ -59,7 +57,7 @@ export function ProductCard({ product }: ProductCardProps) {
                   alt={`${product.name} — vista alternativa`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover object-center opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out group-hover:scale-[1.03]"
+                  className="object-cover object-center opacity-0 group-hover/media:opacity-100 transition-[opacity,transform] duration-500 ease-out group-hover/media:scale-[1.03]"
                 />
               )}
             </>
@@ -76,23 +74,52 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </Link>
 
-      <div className="mt-4 flex flex-col items-start flex-1">
+      <div className="mt-3.5 flex flex-col items-start flex-1">
+        {categoryLabel && (
+          <span className="text-[11px] uppercase tracking-[0.11em] text-[#7A756C] dark:text-[#8F8A82]">
+            {categoryLabel}
+          </span>
+        )}
+
         <Link
           href={`/productos/${product.slug}`}
-          className="text-[15px] text-[#333333] dark:text-[#D4D0C8] hover:text-black dark:hover:text-white transition-colors leading-snug"
+          className="mt-0.5 text-[15px] text-[#2B2B2B] dark:text-[#DEDAD2] hover:text-black dark:hover:text-white transition-colors leading-snug"
         >
           {product.displayName ?? product.name}
         </Link>
 
-        <p className="mt-1.5 text-[19px] font-bold text-[#141414] dark:text-[#F5F2EC] tracking-[-0.01em]">
-          {formatARS(product.price)}
-        </p>
+        <div className="mt-1.5 flex items-center justify-between gap-3 w-full">
+          <p className="text-[18px] font-semibold text-[#141414] dark:text-[#F5F2EC] tracking-[-0.01em]">
+            {formatARSDisplay(product.price)}
+          </p>
 
-        <div className="mt-auto pt-3.5">
+          {hasMultipleVariants && (
+            <div
+              className="flex items-center gap-1.5"
+              aria-label={`${product.variants.length} colores disponibles`}
+            >
+              {product.variants.slice(0, 5).map((variant) => (
+                <span
+                  key={variant.id}
+                  title={variant.name}
+                  className="w-3 h-3 rounded-full border border-black/20 dark:border-white/25 shrink-0"
+                  style={{ backgroundColor: variant.colorHex }}
+                />
+              ))}
+              {product.variants.length > 5 && (
+                <span className="text-[11px] text-[#777777] dark:text-[#9E9990]">
+                  +{product.variants.length - 5}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-auto pt-3.5 w-full">
           <button
             type="button"
             onClick={() => addItem(product)}
-            className="bg-[#404040] hover:bg-[#1C1C1C] dark:bg-[#E8E4DC] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] font-normal px-5 py-2 transition-colors cursor-pointer"
+            className="w-full sm:w-auto border border-[#2C2C2C] bg-white hover:bg-[#141414] hover:border-[#141414] text-[#1C1C1C] hover:text-white dark:border-[#34322F] dark:bg-[#1B1A18] dark:text-[#E8E4DC] dark:hover:bg-[#F2EFE9] dark:hover:border-[#F2EFE9] dark:hover:text-[#141414] text-[13px] font-normal px-5 py-2 transition-colors cursor-pointer"
           >
             Agregar al carrito
           </button>

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
 import { MAX_CART_ITEM_QUANTITY, useCart } from "@/context/cart-context";
 import { siteConfig } from "@/config/site";
-import { buildWhatsAppUrl, formatARS } from "@/lib/format";
+import { buildWhatsAppUrl, formatARSDisplay } from "@/lib/format";
+import { WhatsAppIcon } from "./SocialIcons";
 
 export function CartDrawer() {
   const {
@@ -39,9 +40,9 @@ export function CartDrawer() {
     `Hola ${siteConfig.brand.name}! Quiero confirmar mi pedido:`,
     ...items.map(
       (i) =>
-        `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""} — ${formatARS(i.unitPrice * i.quantity)}`
+        `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""} — ${formatARSDisplay(i.unitPrice * i.quantity)}`
     ),
-    `Subtotal: ${formatARS(subtotal)}`,
+    `Subtotal: ${formatARSDisplay(subtotal)}`,
   ].join("\n");
 
   return (
@@ -99,15 +100,34 @@ export function CartDrawer() {
                   key={`${item.productId}-${item.variantName ?? "default"}`}
                   className="py-4 flex gap-4"
                 >
-                  <div className="relative w-20 h-20 bg-[#EFEFEF] dark:bg-[#1F1E1C] shrink-0 overflow-hidden">
+                  <div className="relative w-20 h-20 bg-[#EFEFEF] dark:bg-[#1F1E1C] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] shrink-0 overflow-hidden">
                     {item.image ? (
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        sizes="80px"
-                        className="object-cover"
-                      />
+                      item.darkImage ? (
+                        <>
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            fill
+                            sizes="80px"
+                            className="object-cover theme-only-light"
+                          />
+                          <Image
+                            src={item.darkImage}
+                            alt={`${item.name} — vista oscura`}
+                            fill
+                            sizes="80px"
+                            className="object-cover transition-opacity duration-300 theme-only-dark"
+                          />
+                        </>
+                      ) : (
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          sizes="80px"
+                          className="object-cover"
+                        />
+                      )
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-[#F4F2EE] dark:bg-[#1D1C1A] font-editorial text-[14px] text-[#7A756C] dark:text-[#9E9990]">
                         rhomu
@@ -178,7 +198,7 @@ export function CartDrawer() {
                       </div>
 
                       <p className="text-[14.5px] font-semibold text-[#141414] dark:text-[#F2EFE9]">
-                        {formatARS(item.unitPrice * item.quantity)}
+                        {formatARSDisplay(item.unitPrice * item.quantity)}
                       </p>
                     </div>
                   </div>
@@ -194,7 +214,7 @@ export function CartDrawer() {
             <div className="flex items-center justify-between text-[15px]">
               <span className="text-[#555555] dark:text-[#A6A199]">Subtotal</span>
               <span className="font-bold text-[18px] text-[#141414] dark:text-[#F2EFE9]">
-                {formatARS(subtotal)}
+                {formatARSDisplay(subtotal)}
               </span>
             </div>
 
@@ -202,9 +222,10 @@ export function CartDrawer() {
               href={buildWhatsAppUrl(whatsappCheckoutMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full text-center bg-[#141414] hover:bg-[#2F2F2F] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14px] font-medium py-3.5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full text-center bg-[#141414] hover:bg-[#2F2F2F] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14px] font-medium py-3.5 px-4 transition-colors"
             >
-              Finalizar pedido por WhatsApp
+              <WhatsAppIcon className="w-[18px] h-[18px] shrink-0" />
+              <span>Finalizar pedido por WhatsApp</span>
             </a>
 
             <button

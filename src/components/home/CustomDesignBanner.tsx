@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export function CustomDesignBanner() {
   return (
@@ -31,6 +32,13 @@ export function CustomDesignBanner() {
                 Adaptamos dimensiones, colores o creamos un diseño exclusivo para
                 tu espacio o proyecto.
               </p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#1C1C1C] dark:text-[#F2EFE9] border-b border-[#1C1C1C]/35 dark:border-[#F2EFE9]/35 pb-0.5 group-hover:border-[#1C1C1C] dark:group-hover:border-[#F2EFE9] transition-colors">
+                <span>Consultar a medida</span>
+                <ArrowRight
+                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                  strokeWidth={1.7}
+                />
+              </span>
             </div>
           </div>
         </Link>

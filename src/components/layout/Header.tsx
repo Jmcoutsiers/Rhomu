@@ -240,54 +240,61 @@ export function Header({ categories }: HeaderProps) {
 
         {/* Menú móvil desplegable */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#EAEAEA] dark:border-[#262523] bg-white dark:bg-[#141414] px-5 py-4 space-y-4">
-            <div className="flex flex-col space-y-2.5 text-[15px] text-[#222222] dark:text-[#F2EFE9]">
-              <Link
-                href="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1"
-              >
-                Inicio
-              </Link>
-              <Link
-                href="/productos"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1"
-              >
-                Todos los productos
-              </Link>
-              <div className="pl-3 border-l border-[#E5E5E5] dark:border-[#2E2D2A] flex flex-col space-y-2 text-[14px] text-[#555555] dark:text-[#A6A199]">
+          <>
+            <div
+              className="md:hidden fixed inset-0 top-[68px] sm:top-[82px] bg-black/35 dark:bg-black/65 z-30"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="md:hidden relative z-40 border-t border-[#EAEAEA] dark:border-[#2E2C29] bg-white dark:bg-[#161514] shadow-xl dark:shadow-black/60 px-5 py-4 space-y-4">
+              <div className="flex flex-col space-y-2.5 text-[15px] text-[#222222] dark:text-[#F2EFE9]">
                 <Link
-                  href="/productos?coleccion=estrenos"
+                  href="/"
                   onClick={() => setMobileMenuOpen(false)}
+                  className="py-1"
                 >
-                  Estrenos
+                  Inicio
                 </Link>
                 <Link
-                  href="/productos?coleccion=populares"
+                  href="/productos"
                   onClick={() => setMobileMenuOpen(false)}
+                  className="py-1"
                 >
-                  Populares
+                  Todos los productos
                 </Link>
-                {navCategories.map((item) => (
+                <div className="pl-3 border-l border-[#E5E5E5] dark:border-[#2E2D2A] flex flex-col space-y-2 text-[14px] text-[#555555] dark:text-[#A6A199]">
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    href="/productos?coleccion=estrenos"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {item.label}
+                    Estrenos
                   </Link>
-                ))}
+                  <Link
+                    href="/productos?coleccion=populares"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Populares
+                  </Link>
+                  {navCategories.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+                <Link
+                  href="/contacto"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-1"
+                >
+                  Contacto y diseño personalizado
+                </Link>
               </div>
-              <Link
-                href="/contacto"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1"
-              >
-                Contacto y diseño personalizado
-              </Link>
             </div>
-          </div>
+          </>
         )}
       </header>
 

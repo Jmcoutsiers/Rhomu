@@ -89,7 +89,7 @@ export default function ContactPage() {
 
       <section
         id="personalizado"
-        className="py-14 sm:py-16 bg-white dark:bg-[#111111] transition-colors duration-300"
+        className="scroll-mt-24 md:scroll-mt-36 py-14 sm:py-16 bg-white dark:bg-[#111111] transition-colors duration-300"
       >
         <div className="container-site grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-4">
@@ -148,7 +148,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div id="taller" className="lg:col-span-5 space-y-6">
+          <div id="taller" className="scroll-mt-24 md:scroll-mt-36 lg:col-span-5 space-y-6">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFEF] dark:bg-[#1A1A1A]">
               <Image
                 src="/images/categories/cat-taller.jpg"

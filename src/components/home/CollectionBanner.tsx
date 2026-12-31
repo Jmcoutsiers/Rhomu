@@ -3,10 +3,10 @@ import { siteConfig } from "@/config/site";
 
 export function CollectionBanner() {
   return (
-    <section className="w-full bg-[#111111] dark:bg-[#1A1917] dark:border-y dark:border-[#2B2926] text-white py-14 sm:py-16 transition-colors duration-300">
+    <section className="w-full bg-[#111111] dark:bg-[#1B1916] dark:border-y dark:border-[#302D29] text-white py-14 sm:py-16 transition-colors duration-300">
       <div className="container-site flex flex-col sm:flex-row sm:items-center sm:justify-between gap-7">
         <div>
-          <p className="text-[12px] sm:text-[13px] tracking-[0.11em] uppercase text-white/85 dark:text-[#C5C0B7]">
+          <p className="text-[12px] sm:text-[13px] tracking-[0.11em] uppercase text-white/85 dark:text-[#D8825E]">
             {siteConfig.brand.collectionLabel}
           </p>
           <h2 className="font-editorial text-[42px] sm:text-[54px] leading-[1.08] text-white dark:text-[#F5F2EC] mt-2">

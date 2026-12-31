@@ -63,6 +63,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               slug: item.slug,
               name: item.name,
               image: typeof item.image === "string" ? item.image : "",
+              darkImage:
+                typeof item.darkImage === "string" ? item.darkImage : null,
               unitPrice: item.unitPrice,
               quantity: Math.min(
                 MAX_CART_ITEM_QUANTITY,
@@ -97,11 +99,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     (product: Product, variantName?: string, quantity = 1) => {
-      const matchedVariant = variantName
-        ? product.variants.find((v) => v.name === variantName)
-        : product.variants[0];
+      const matchedVariantIdx = variantName
+        ? product.variants.findIndex((v) => v.name === variantName)
+        : 0;
+      const matchedVariant =
+        matchedVariantIdx >= 0
+          ? product.variants[matchedVariantIdx]
+          : product.variants[0];
       const resolvedVariant = variantName ?? matchedVariant?.name;
       const unitPrice = product.price + (matchedVariant?.priceDelta ?? 0);
+      const imageIdx =
+        product.variants.length > 1 &&
+        matchedVariantIdx >= 0 &&
+        matchedVariantIdx < product.images.length
+          ? matchedVariantIdx
+          : 0;
+      const itemImage = product.images[imageIdx] ?? product.images[0] ?? "";
+      const itemDarkImage =
+        product.darkImages?.[imageIdx] ?? product.darkImages?.[0] ?? null;
       const safeQty = Math.min(
         MAX_CART_ITEM_QUANTITY,
         Math.max(1, Math.floor(quantity))
@@ -122,6 +137,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           );
           updated[idx] = {
             ...existing,
+            image: itemImage || existing.image,
+            darkImage: itemDarkImage ?? existing.darkImage ?? null,
             unitPrice,
             quantity: Math.max(1, nextQty),
           };
@@ -134,7 +151,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             productId: product.id,
             slug: product.slug,
             name: product.displayName ?? product.name,
-            image: product.images[0] ?? "",
+            image: itemImage,
+            darkImage: itemDarkImage,
             unitPrice,
             quantity: safeQty,
             variantName: resolvedVariant,

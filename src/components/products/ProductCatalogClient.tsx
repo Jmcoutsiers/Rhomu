@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { X } from "lucide-react";
 import type {
   Category,
   Product,
   ProductCollectionFilter,
   ProductSortOption,
 } from "@/types/product";
+import { siteConfig } from "@/config/site";
 import { ProductCard } from "./ProductCard";
 
 interface ProductCatalogClientProps {
@@ -201,9 +203,46 @@ export function ProductCatalogClient({
     sort,
   ]);
 
+  const activeCategoryObj = useMemo(
+    () => visibleCategories.find((c) => c.slug === selectedCategory) ?? null,
+    [visibleCategories, selectedCategory]
+  );
+
+  const heading =
+    selectedCollection === "estrenos"
+      ? "Estrenos"
+      : selectedCollection === "populares"
+        ? "Populares"
+        : activeCategoryObj
+          ? activeCategoryObj.name
+          : "Colección completa";
+
+  const subtitle =
+    selectedCollection === "estrenos"
+      ? "Las últimas piezas diseñadas y fabricadas en nuestro taller."
+      : selectedCollection === "populares"
+        ? "Las piezas más elegidas de nuestra colección."
+        : "Cada pieza se diseña y produce en nuestro taller.";
+
   return (
-    <div>
-      {/* Barra de filtros editorial */}
+    <>
+      <section className="bg-[#111111] dark:bg-[#1B1916] dark:border-b dark:border-[#302D29] text-white py-12 sm:py-14 transition-colors duration-300">
+        <div className="container-site">
+          <p className="text-[12px] tracking-[0.11em] uppercase text-white/80 dark:text-[#D8825E]">
+            {siteConfig.brand.collectionLabel}
+          </p>
+          <h1 className="font-editorial text-[42px] sm:text-[56px] leading-[1.05] text-white dark:text-[#F5F2EC] mt-2">
+            {heading}
+          </h1>
+          <p className="text-[14.5px] text-white/80 dark:text-[#B5B0A8] mt-2.5 max-w-xl">
+            {subtitle}
+          </p>
+        </div>
+      </section>
+
+      <section className="py-12 sm:py-14 bg-white dark:bg-[#111111] transition-colors duration-300">
+        <div className="container-site">
+          {/* Barra de filtros editorial */}
       <div className="flex flex-col gap-4 pb-8 border-b border-[#EAEAEA] dark:border-[#262523]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -283,13 +322,27 @@ export function ProductCatalogClient({
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filtrar por nombre..."
-              className="border border-[#D8D8D8] dark:border-[#34322F] bg-white dark:bg-[#171615] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] placeholder:text-[#888888] dark:placeholder:text-[#7D7870] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC] sm:w-52"
-            />
+            <div className="relative sm:w-52">
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filtrar por nombre..."
+                className="w-full border border-[#D8D8D8] dark:border-[#34322F] bg-white dark:bg-[#171615] pl-3.5 pr-8 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] placeholder:text-[#888888] dark:placeholder:text-[#7D7870] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Limpiar búsqueda"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#777777] hover:text-[#141414] dark:text-[#9E9990] dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
 
             <select
               value={sort}
@@ -404,6 +457,8 @@ export function ProductCatalogClient({
           ))}
         </div>
       )}
-    </div>
+        </div>
+      </section>
+    </>
   );
 }

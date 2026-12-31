@@ -24,6 +24,14 @@ export function formatARSWhole(amount: number): string {
   return `$${formatted}`;
 }
 
+/**
+ * Formatea precios limpios para UI: omite ",00" si el monto es entero ("$30.000")
+ * y muestra decimales solo si tiene centavos reales ("$30.000,50").
+ */
+export function formatARSDisplay(amount: number): string {
+  return Number.isInteger(amount) ? formatARSWhole(amount) : formatARS(amount);
+}
+
 export function buildWhatsAppUrl(message?: string): string {
   const text = encodeURIComponent(message ?? siteConfig.whatsapp.defaultMessage);
   return `https://wa.me/${siteConfig.whatsapp.phoneNumber}?text=${text}`;
