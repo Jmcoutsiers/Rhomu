@@ -94,7 +94,7 @@ def sync_product_folder(
                 source_path=cand.source_path,
                 target_filename=cand.target_filename,
                 order=cand.suggested_order,
-                make_cover_if_none=True,
+                make_cover_if_none=not cand.is_dark,
             )
             if uploaded:
                 result.uploaded += 1

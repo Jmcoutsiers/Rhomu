@@ -5,9 +5,10 @@ Regla estricta: NUNCA modifica, renombra ni borra archivos originales en Drive.
 Estructura esperada:
   <carpeta_drive>/
     <codigo>/
-      <codigo>_01.jpg   (o .jpeg / .png / .webp)
+      <codigo>_01.jpg        (o .jpeg / .png / .webp)
+      <codigo>_01_dark.jpg   (opcional: versión oscura emparejada con _01)
       <codigo>_02.jpg
-    _marca/             (opcional: banners, imágenes de categorías)
+    _marca/                  (opcional: banners, imágenes de categorías)
 """
 
 from __future__ import annotations
@@ -25,9 +26,10 @@ class DriveImageCandidate:
     producto_codigo: str
     source_path: Path
     suggested_order: int
-    target_filename: str  # Ej: lampara016_01.webp
+    target_filename: str  # Ej: lampara016_01.webp o lampara016_01_dark.webp
     conforms_naming: bool
     diagnostic: str = ""
+    is_dark: bool = False
 
 
 @dataclass
@@ -74,22 +76,34 @@ def scan_drive_folder(drive_root: Path, known_product_codes: list[str]) -> Drive
             report.missing_product_folders.append(codigo)
             continue
 
-        pattern = re.compile(rf"^{re.escape(codigo)}_(\d+)$")
+        light_pattern = re.compile(rf"^{re.escape(codigo)}_(\d+)$")
+        dark_numbered_pattern = re.compile(rf"^{re.escape(codigo)}(?:_|-)(\d+)(?:_|-)dark$", re.IGNORECASE)
+        dark_cover_pattern = re.compile(rf"^{re.escape(codigo)}(?:_|-)dark$", re.IGNORECASE)
         files = sorted(
             [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED_IMAGE_EXTS],
             key=lambda p: p.name.lower(),
         )
 
         conforming: list[tuple[int, Path]] = []
+        dark_conforming: list[tuple[int, Path, bool]] = []
         non_conforming: list[Path] = []
         for f in files:
-            m = pattern.match(f.stem)
-            if m:
-                conforming.append((int(m.group(1)), f))
-            else:
-                non_conforming.append(f)
+            m_light = light_pattern.match(f.stem)
+            if m_light:
+                conforming.append((int(m_light.group(1)), f))
+                continue
+            m_dark_num = dark_numbered_pattern.match(f.stem)
+            if m_dark_num:
+                strict_ok = f.stem == f"{codigo}_{int(m_dark_num.group(1)):02d}_dark"
+                dark_conforming.append((int(m_dark_num.group(1)), f, strict_ok))
+                continue
+            if dark_cover_pattern.match(f.stem):
+                dark_conforming.append((1, f, False))
+                continue
+            non_conforming.append(f)
 
         conforming.sort(key=lambda item: (item[0], item[1].name.lower()))
+        dark_conforming.sort(key=lambda item: (item[0], item[1].name.lower()))
         scan = ProductFolderScan(codigo=codigo, folder_path=folder)
 
         used_orders: set[int] = set()
@@ -106,6 +120,7 @@ def scan_drive_folder(drive_root: Path, known_product_codes: list[str]) -> Drive
                     target_filename=f"{codigo}_{order:02d}.webp",
                     conforms_naming=True,
                     diagnostic="OK",
+                    is_dark=False,
                 )
             )
 
@@ -129,6 +144,24 @@ def scan_drive_folder(drive_root: Path, known_product_codes: list[str]) -> Drive
                         f"Sugerencia en Drive: '{proposed_drive_name}'. "
                         f"Se procesará como '{codigo}_{order:02d}.webp' sin tocar tu original."
                     ),
+                    is_dark=False,
+                )
+            )
+
+        used_dark_slots: set[int] = set()
+        for slot, f, strict_ok in dark_conforming:
+            assigned_slot = slot if slot >= 1 and slot not in used_dark_slots else (max(used_dark_slots, default=0) + 1)
+            used_dark_slots.add(assigned_slot)
+            target_name = f"{codigo}_{assigned_slot:02d}_dark.webp"
+            scan.candidates.append(
+                DriveImageCandidate(
+                    producto_codigo=codigo,
+                    source_path=f,
+                    suggested_order=100 + assigned_slot,
+                    target_filename=target_name,
+                    conforms_naming=True,
+                    diagnostic="OK (modo oscuro)" if strict_ok else f"OK (modo oscuro -> '{target_name}')",
+                    is_dark=True,
                 )
             )
 

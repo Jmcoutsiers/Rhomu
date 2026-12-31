@@ -90,10 +90,11 @@ def test_drive_scanner_diagnostics_and_never_modifies_originals(tmp_path: Path) 
 
     f1 = drive / "lampara016" / "lampara016_02.jpg"
     f2 = drive / "lampara016" / "lampara016_01.png"
+    f2_dark = drive / "lampara016" / "lampara016_01_dark.jpg"
     f3 = drive / "lampara016" / "IMG_4821.jpg"
     f_brand = drive / "_marca" / "hero.jpg"
 
-    for p in (f1, f2, f3, f_brand):
+    for p in (f1, f2, f2_dark, f3, f_brand):
         Image.new("RGB", (100, 100), (200, 200, 200)).save(p)
 
     report = scan_drive_folder(drive, ["lampara016", "veladorTio", "lampara055"])
@@ -104,10 +105,16 @@ def test_drive_scanner_diagnostics_and_never_modifies_originals(tmp_path: Path) 
     assert len(report.brand_images) == 1
 
     cands = report.matched_products["lampara016"].candidates
-    assert [c.target_filename for c in cands] == ["lampara016_01.webp", "lampara016_02.webp", "lampara016_03.webp"]
-    assert cands[0].conforms_naming is True
-    assert cands[1].conforms_naming is True
-    assert cands[2].conforms_naming is False
+    assert [c.target_filename for c in cands] == [
+        "lampara016_01.webp",
+        "lampara016_02.webp",
+        "lampara016_03.webp",
+        "lampara016_01_dark.webp",
+    ]
+    assert cands[0].conforms_naming is True and cands[0].is_dark is False
+    assert cands[1].conforms_naming is True and cands[1].is_dark is False
+    assert cands[2].conforms_naming is False and cands[2].is_dark is False
+    assert cands[3].conforms_naming is True and cands[3].is_dark is True and cands[3].suggested_order == 101
     assert "lampara016_03.jpg" in cands[2].diagnostic
 
     # Jamás se renombra ni modifica el archivo original de Drive

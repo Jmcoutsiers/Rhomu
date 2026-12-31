@@ -75,3 +75,44 @@
     padding-right: 2rem;
   }
 }
+
+/* Intercambio inverso claro/oscuro en hover y cambio de tema (sin parpadeo en hidratación) */
+.theme-swap-light {
+  opacity: 1;
+}
+.group:hover .theme-swap-light {
+  opacity: 0;
+}
+.dark .theme-swap-light {
+  opacity: 0;
+}
+.dark .group:hover .theme-swap-light {
+  opacity: 1;
+}
+
+.theme-swap-dark {
+  opacity: 0;
+}
+.group:hover .theme-swap-dark {
+  opacity: 1;
+}
+.dark .theme-swap-dark {
+  opacity: 1;
+}
+.dark .group:hover .theme-swap-dark {
+  opacity: 0;
+}
+
+/* Variante solo dependiente del tema activo (sin hover), ej. miniaturas y buscador */
+.theme-only-light {
+  opacity: 1;
+}
+.dark .theme-only-light {
+  opacity: 0;
+}
+.theme-only-dark {
+  opacity: 0;
+}
+.dark .theme-only-dark {
+  opacity: 1;
+}

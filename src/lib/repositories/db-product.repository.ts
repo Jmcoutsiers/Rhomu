@@ -89,6 +89,33 @@ function buildDisplayLines(name: string): string[] {
   return [words[0], words.slice(1).join(" ")];
 }
 
+function parseImageFilename(url: string): {
+  isDark: boolean;
+  slot: number | null;
+} {
+  const cleanPath = url.split("?", 1)[0];
+  const filename = cleanPath.slice(cleanPath.lastIndexOf("/") + 1);
+  const stem = filename.replace(/\.[^.]+$/, "");
+
+  const numberedDarkMatch = stem.match(/(?:_|-)(\d+)(?:_|-)dark$/i);
+  if (numberedDarkMatch) {
+    const slot = Number.parseInt(numberedDarkMatch[1], 10);
+    return { isDark: true, slot: Number.isFinite(slot) ? slot : 1 };
+  }
+
+  if (/(?:_|-)dark$/i.test(stem)) {
+    return { isDark: true, slot: 1 };
+  }
+
+  const numMatch = stem.match(/(?:_|-)(\d+)$/);
+  if (numMatch) {
+    const slot = Number.parseInt(numMatch[1], 10);
+    return { isDark: false, slot: Number.isFinite(slot) ? slot : null };
+  }
+
+  return { isDark: false, slot: null };
+}
+
 interface SnapshotQueryRow {
   categories: CategoriaRow[];
   subcategories: SubcategoriaRow[];
@@ -204,13 +231,50 @@ async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
       subcatsByCat.set(s.categoria_id, list);
     }
 
-    const imagesByProduct = new Map<string, string[]>();
+    const rawImagesByProduct = new Map<
+      string,
+      { light: { url: string; slot: number | null }[]; dark: { url: string; slot: number }[] }
+    >();
     for (const img of imgRows) {
       const safeUrl = sanitizeImageUrl(img.url);
       if (!safeUrl) continue;
-      const list = imagesByProduct.get(img.producto_id) ?? [];
-      list.push(safeUrl);
-      imagesByProduct.set(img.producto_id, list);
+      const bucket = rawImagesByProduct.get(img.producto_id) ?? {
+        light: [],
+        dark: [],
+      };
+      const parsed = parseImageFilename(safeUrl);
+      if (parsed.isDark) {
+        bucket.dark.push({ url: safeUrl, slot: parsed.slot ?? 1 });
+      } else {
+        bucket.light.push({ url: safeUrl, slot: parsed.slot });
+      }
+      rawImagesByProduct.set(img.producto_id, bucket);
+    }
+
+    const imagesByProduct = new Map<string, string[]>();
+    const darkImagesByProduct = new Map<string, (string | null)[]>();
+    for (const [productId, bucket] of rawImagesByProduct.entries()) {
+      const darkBySlot = new Map<number, string>();
+      for (const d of bucket.dark) {
+        if (!darkBySlot.has(d.slot)) {
+          darkBySlot.set(d.slot, d.url);
+        }
+      }
+
+      const lightUrls: string[] = [];
+      const pairedDarks: (string | null)[] = [];
+
+      bucket.light.forEach((item, idx) => {
+        lightUrls.push(item.url);
+        const slot = item.slot ?? idx + 1;
+        const matchedDark =
+          darkBySlot.get(slot) ??
+          (idx === 0 ? (darkBySlot.get(1) ?? bucket.dark[0]?.url ?? null) : null);
+        pairedDarks.push(matchedDark);
+      });
+
+      imagesByProduct.set(productId, lightUrls);
+      darkImagesByProduct.set(productId, pairedDarks);
     }
 
     const variantsByProduct = new Map<string, ProductVariant[]>();
@@ -266,6 +330,7 @@ async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
         subcategoryId: p.subcategoria_id,
         subcategoryName: p.subcategoria_nombre,
         images: imagesByProduct.get(p.id) ?? [],
+        darkImages: darkImagesByProduct.get(p.id) ?? [],
         variants,
         specs: {},
         createdAt: isoDate,
@@ -285,7 +350,7 @@ async function fetchCatalogSnapshotFromDb(): Promise<CatalogSnapshot> {
 
 const getCachedCatalogSnapshot = unstable_cache(
   fetchCatalogSnapshotFromDb,
-  ["rhomu-catalogo-publico-v3"],
+  ["rhomu-catalogo-publico-v4"],
   {
     tags: [CATALOG_CACHE_TAG],
     revalidate: 3600,

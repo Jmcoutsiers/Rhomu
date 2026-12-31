@@ -55,6 +55,8 @@ export interface Product {
   subcategoryId?: string | null;
   subcategoryName?: string | null;
   images: string[];
+  /** Imagen oscura emparejada por índice con `images` (null si esa foto no tiene versión dark) */
+  darkImages?: (string | null)[];
   variants: ProductVariant[];
   specs: Partial<ProductSpecs>;
   createdAt: string;

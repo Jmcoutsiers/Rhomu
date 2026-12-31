@@ -118,13 +118,32 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                 >
                   <div className="relative w-14 h-14 bg-[#EFEFEF] dark:bg-[#201F1D] shrink-0 overflow-hidden">
                     {product.images[0] ? (
-                      <Image
-                        src={product.images[0]}
-                        alt={product.name}
-                        fill
-                        sizes="56px"
-                        className="object-cover"
-                      />
+                      product.darkImages?.[0] ? (
+                        <>
+                          <Image
+                            src={product.images[0]}
+                            alt={product.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover transition-opacity duration-300 theme-only-light"
+                          />
+                          <Image
+                            src={product.darkImages[0]}
+                            alt={`${product.name} — vista oscura`}
+                            fill
+                            sizes="56px"
+                            className="object-cover transition-opacity duration-300 theme-only-dark"
+                          />
+                        </>
+                      ) : (
+                        <Image
+                          src={product.images[0]}
+                          alt={product.name}
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      )
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-[#F4F2EE] dark:bg-[#1D1C1A] font-editorial text-[12px] text-[#7A756C] dark:text-[#9E9990]">
                         rhomu

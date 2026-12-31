@@ -13,7 +13,8 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart();
   const coverImage = product.images[0];
-  const hoverImage = product.images[1];
+  const coverDarkImage = product.darkImages?.[0] ?? null;
+  const fallbackHoverImage = !coverDarkImage ? product.images[1] : null;
 
   return (
     <article className="group flex flex-col h-full">
@@ -22,28 +23,47 @@ export function ProductCard({ product }: ProductCardProps) {
         className="relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] overflow-hidden block transition-colors duration-300"
       >
         {coverImage ? (
-          <>
-            <Image
-              src={coverImage}
-              alt={product.name}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className={`object-cover object-center transition-all duration-500 ease-out ${
-                hoverImage
-                  ? "opacity-100 group-hover:opacity-0"
-                  : "group-hover:scale-[1.04]"
-              }`}
-            />
-            {hoverImage && (
+          coverDarkImage ? (
+            <>
               <Image
-                src={hoverImage}
-                alt={`${product.name} — vista alternativa`}
+                src={coverImage}
+                alt={product.name}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover object-center opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out group-hover:scale-[1.03]"
+                className="object-cover object-center transition-all duration-500 ease-out theme-swap-light group-hover:scale-[1.03]"
               />
-            )}
-          </>
+              <Image
+                src={coverDarkImage}
+                alt={`${product.name} — vista oscura`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="object-cover object-center transition-all duration-500 ease-out theme-swap-dark group-hover:scale-[1.03]"
+              />
+            </>
+          ) : (
+            <>
+              <Image
+                src={coverImage}
+                alt={product.name}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className={`object-cover object-center transition-all duration-500 ease-out ${
+                  fallbackHoverImage
+                    ? "opacity-100 group-hover:opacity-0"
+                    : "group-hover:scale-[1.04]"
+                }`}
+              />
+              {fallbackHoverImage && (
+                <Image
+                  src={fallbackHoverImage}
+                  alt={`${product.name} — vista alternativa`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover object-center opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out group-hover:scale-[1.03]"
+                />
+              )}
+            </>
+          )
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#F4F2EE] dark:bg-[#1C1B19]">
             <span className="font-editorial text-[26px] text-[#7A756C] dark:text-[#9E9990]">

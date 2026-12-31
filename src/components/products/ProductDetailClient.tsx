@@ -19,6 +19,7 @@ import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 import type { Product } from "@/types/product";
 import { MAX_CART_ITEM_QUANTITY, useCart } from "@/context/cart-context";
+import { useTheme } from "@/context/theme-context";
 import { buildWhatsAppUrl, formatARS, formatARSWhole } from "@/lib/format";
 import { siteConfig } from "@/config/site";
 
@@ -94,6 +95,7 @@ function renderFormattedDescription(description: string) {
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const { addItem } = useCart();
+  const { isDark } = useTheme();
   const [selectedVariantId, setSelectedVariantId] = useState(
     product.variants[0]?.id ?? ""
   );
@@ -109,10 +111,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const maxQty = MAX_CART_ITEM_QUANTITY;
 
   const activeImage = product.images[selectedImageIdx] ?? product.images[0];
+  const activeDarkImage = product.darkImages?.[selectedImageIdx] ?? null;
   const hasMultipleImages = product.images.length > 1;
 
   const slides = product.images.map((src, idx) => ({
-    src,
+    src: isDark ? (product.darkImages?.[idx] ?? src) : src,
     alt: `${product.displayName ?? product.name} — imagen ${idx + 1}`,
   }));
 
@@ -160,14 +163,35 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   className="relative block w-full h-full cursor-zoom-in focus:outline-none"
                   aria-label="Ampliar foto con zoom"
                 >
-                  <Image
-                    src={activeImage}
-                    alt={product.name}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
+                  {activeDarkImage ? (
+                    <>
+                      <Image
+                        src={activeImage}
+                        alt={product.name}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        className="object-cover object-center transition-all duration-500 ease-out theme-swap-light group-hover:scale-[1.03]"
+                      />
+                      <Image
+                        src={activeDarkImage}
+                        alt={`${product.name} — vista oscura`}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                        className="object-cover object-center transition-all duration-500 ease-out theme-swap-dark group-hover:scale-[1.03]"
+                      />
+                    </>
+                  ) : (
+                    <Image
+                      src={activeImage}
+                      alt={product.name}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  )}
                   <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/90 dark:bg-[#181817]/90 backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-opacity group-hover:bg-white dark:group-hover:bg-[#181817]">
                     <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.7} />
                     <span>Ampliar</span>
@@ -209,27 +233,49 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
           {hasMultipleImages && (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
-              {product.images.map((url, idx) => (
-                <button
-                  key={`${url}-${idx}`}
-                  type="button"
-                  onClick={() => setSelectedImageIdx(idx)}
-                  className={`relative aspect-square overflow-hidden border transition-colors cursor-pointer ${
-                    idx === selectedImageIdx
-                      ? "border-[#141414] ring-1 ring-[#141414] dark:border-[#F2EFE9] dark:ring-[#F2EFE9]"
-                      : "border-[#E5E5E5] hover:border-[#999999] dark:border-[#2E2D2A] dark:hover:border-[#7A756C]"
-                  }`}
-                  aria-label={`Ver imagen ${idx + 1}`}
-                >
-                  <Image
-                    src={url}
-                    alt={`${product.name} vista ${idx + 1}`}
-                    fill
-                    sizes="120px"
-                    className="object-cover"
-                  />
-                </button>
-              ))}
+              {product.images.map((url, idx) => {
+                const darkThumb = product.darkImages?.[idx] ?? null;
+                return (
+                  <button
+                    key={`${url}-${idx}`}
+                    type="button"
+                    onClick={() => setSelectedImageIdx(idx)}
+                    className={`relative aspect-square overflow-hidden border transition-colors cursor-pointer ${
+                      idx === selectedImageIdx
+                        ? "border-[#141414] ring-1 ring-[#141414] dark:border-[#F2EFE9] dark:ring-[#F2EFE9]"
+                        : "border-[#E5E5E5] hover:border-[#999999] dark:border-[#2E2D2A] dark:hover:border-[#7A756C]"
+                    }`}
+                    aria-label={`Ver imagen ${idx + 1}`}
+                  >
+                    {darkThumb ? (
+                      <>
+                        <Image
+                          src={url}
+                          alt={`${product.name} vista ${idx + 1}`}
+                          fill
+                          sizes="120px"
+                          className="object-cover transition-opacity duration-300 theme-only-light"
+                        />
+                        <Image
+                          src={darkThumb}
+                          alt={`${product.name} vista oscura ${idx + 1}`}
+                          fill
+                          sizes="120px"
+                          className="object-cover transition-opacity duration-300 theme-only-dark"
+                        />
+                      </>
+                    ) : (
+                      <Image
+                        src={url}
+                        alt={`${product.name} vista ${idx + 1}`}
+                        fill
+                        sizes="120px"
+                        className="object-cover"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
