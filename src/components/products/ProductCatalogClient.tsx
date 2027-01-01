@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { X } from "lucide-react";
 import type {
   Category,
@@ -9,6 +11,10 @@ import type {
   ProductSortOption,
 } from "@/types/product";
 import { siteConfig } from "@/config/site";
+import {
+  runViewTransition,
+  toProductViewTransitionName,
+} from "@/lib/view-transitions";
 import { ProductCard } from "./ProductCard";
 
 interface ProductCatalogClientProps {
@@ -63,6 +69,12 @@ export function ProductCatalogClient({
     useState<ProductCollectionFilter>(initialCollection);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<ProductSortOption>(initialSort);
+
+  const applyFilterTransition = (update: () => void) => {
+    runViewTransition("filter", () => {
+      flushSync(update);
+    });
+  };
 
   // Sincronizar estado si cambian los searchParams de navegación (ej. clic en Header mientras se está en /productos)
   useEffect(() => {
@@ -231,10 +243,10 @@ export function ProductCatalogClient({
           <p className="text-[12px] tracking-[0.11em] uppercase text-white/80 dark:text-[#D8825E]">
             {siteConfig.brand.collectionLabel}
           </p>
-          <h1 className="font-editorial text-[42px] sm:text-[56px] leading-[1.05] text-white dark:text-[#F5F2EC] mt-2">
-            {heading}
+          <h1 className="font-editorial text-[42px] sm:text-[56px] leading-[1.05] text-white dark:text-[#F5F2EC] mt-2 overflow-hidden pb-1">
+            <span className="hero-mask-line">{heading}</span>
           </h1>
-          <p className="text-[14.5px] text-white/80 dark:text-[#B5B0A8] mt-2.5 max-w-xl">
+          <p className="hero-stagger-1 text-[14.5px] text-white/80 dark:text-[#B5B0A8] mt-2.5 max-w-xl">
             {subtitle}
           </p>
         </div>
@@ -248,12 +260,14 @@ export function ProductCatalogClient({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory("todos");
-                setSelectedSubcategory("todas");
-                setSelectedCollection("todas");
-              }}
-              className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
+              onClick={() =>
+                applyFilterTransition(() => {
+                  setSelectedCategory("todos");
+                  setSelectedSubcategory("todas");
+                  setSelectedCollection("todas");
+                })
+              }
+              className={`btn-press px-4 py-2 text-[13.5px] cursor-pointer ${
                 selectedCategory === "todos" && selectedCollection === "todas"
                   ? "bg-[#141414] text-white dark:bg-[#F2EFE9] dark:text-[#141414]"
                   : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7] dark:bg-[#1F1E1C] dark:text-[#D4D0C8] dark:hover:bg-[#2A2825]"
@@ -268,11 +282,13 @@ export function ProductCatalogClient({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.slug);
-                    setSelectedSubcategory("todas");
-                  }}
-                  className={`px-4 py-2 text-[13.5px] transition-colors cursor-pointer ${
+                  onClick={() =>
+                    applyFilterTransition(() => {
+                      setSelectedCategory(cat.slug);
+                      setSelectedSubcategory("todas");
+                    })
+                  }
+                  className={`btn-press px-4 py-2 text-[13.5px] cursor-pointer ${
                     active
                       ? "bg-[#141414] text-white dark:bg-[#F2EFE9] dark:text-[#141414]"
                       : "bg-[#F4F4F4] text-[#333333] hover:bg-[#E7E7E7] dark:bg-[#1F1E1C] dark:text-[#D4D0C8] dark:hover:bg-[#2A2825]"
@@ -291,11 +307,13 @@ export function ProductCatalogClient({
             <button
               type="button"
               onClick={() =>
-                setSelectedCollection((prev) =>
-                  prev === "estrenos" ? "todas" : "estrenos"
+                applyFilterTransition(() =>
+                  setSelectedCollection((prev) =>
+                    prev === "estrenos" ? "todas" : "estrenos"
+                  )
                 )
               }
-              className={`px-4 py-2 text-[13.5px] border transition-colors cursor-pointer ${
+              className={`btn-press px-4 py-2 text-[13.5px] border cursor-pointer ${
                 selectedCollection === "estrenos"
                   ? "border-[#C44A1C] bg-[#C44A1C] text-white"
                   : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414] dark:border-[#34322F] dark:bg-[#171615] dark:text-[#D4D0C8] dark:hover:border-[#E8E4DC]"
@@ -307,11 +325,13 @@ export function ProductCatalogClient({
             <button
               type="button"
               onClick={() =>
-                setSelectedCollection((prev) =>
-                  prev === "populares" ? "todas" : "populares"
+                applyFilterTransition(() =>
+                  setSelectedCollection((prev) =>
+                    prev === "populares" ? "todas" : "populares"
+                  )
                 )
               }
-              className={`px-4 py-2 text-[13.5px] border transition-colors cursor-pointer ${
+              className={`btn-press px-4 py-2 text-[13.5px] border cursor-pointer ${
                 selectedCollection === "populares"
                   ? "border-[#C44A1C] bg-[#C44A1C] text-white"
                   : "border-[#DCDCDC] bg-white text-[#333333] hover:border-[#141414] dark:border-[#34322F] dark:bg-[#171615] dark:text-[#D4D0C8] dark:hover:border-[#E8E4DC]"
@@ -330,14 +350,14 @@ export function ProductCatalogClient({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filtrar por nombre..."
-                className="w-full border border-[#D8D8D8] dark:border-[#34322F] bg-white dark:bg-[#171615] pl-3.5 pr-8 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] placeholder:text-[#888888] dark:placeholder:text-[#7D7870] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC]"
+                className="w-full border border-[#D8D8D8] dark:border-[#34322F] bg-white dark:bg-[#171615] pl-3.5 pr-8 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] placeholder:text-[#888888] dark:placeholder:text-[#7D7870] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC] transition-colors"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Limpiar búsqueda"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#777777] hover:text-[#141414] dark:text-[#9E9990] dark:hover:text-white cursor-pointer"
+                  className="btn-press absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#777777] hover:text-[#141414] dark:text-[#9E9990] dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -346,9 +366,12 @@ export function ProductCatalogClient({
 
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value as ProductSortOption)}
+              onChange={(e) => {
+                const nextSort = e.target.value as ProductSortOption;
+                applyFilterTransition(() => setSort(nextSort));
+              }}
               aria-label="Ordenar piezas"
-              className="border border-[#D8D8D8] dark:border-[#34322F] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] bg-white dark:bg-[#171615] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC]"
+              className="border border-[#D8D8D8] dark:border-[#34322F] px-3.5 py-2 text-[13.5px] text-[#1c1c1c] dark:text-[#F2EFE9] bg-white dark:bg-[#171615] focus:outline-none focus:border-[#141414] dark:focus:border-[#E8E4DC] transition-colors"
             >
               <option value="featured">Destacados</option>
               <option value="newest">Más recientes</option>
@@ -363,8 +386,10 @@ export function ProductCatalogClient({
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => setSelectedSubcategory("todas")}
-              className={`px-3 py-1 text-[12.5px] border transition-colors cursor-pointer ${
+              onClick={() =>
+                applyFilterTransition(() => setSelectedSubcategory("todas"))
+              }
+              className={`btn-press px-3 py-1 text-[12.5px] border cursor-pointer ${
                 selectedSubcategory === "todas"
                   ? "border-[#141414] bg-[#141414] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141414]"
                   : "border-[#DCDCDC] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
@@ -380,8 +405,10 @@ export function ProductCatalogClient({
                 <button
                   key={sub.id}
                   type="button"
-                  onClick={() => setSelectedSubcategory(sub.id)}
-                  className={`px-3 py-1 text-[12.5px] border transition-colors cursor-pointer ${
+                  onClick={() =>
+                    applyFilterTransition(() => setSelectedSubcategory(sub.id))
+                  }
+                  className={`btn-press px-3 py-1 text-[12.5px] border cursor-pointer ${
                     active
                       ? "border-[#141414] bg-[#141414] text-white dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#141414]"
                       : "border-[#DCDCDC] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
@@ -439,13 +466,15 @@ export function ProductCatalogClient({
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSelectedCollection("todas");
-              setSelectedCategory("todos");
-              setSelectedSubcategory("todas");
-              setQuery("");
-            }}
-            className="mt-6 bg-[#141414] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] px-6 py-2.5 cursor-pointer transition-colors"
+            onClick={() =>
+              applyFilterTransition(() => {
+                setSelectedCollection("todas");
+                setSelectedCategory("todos");
+                setSelectedSubcategory("todas");
+                setQuery("");
+              })
+            }
+            className="btn-press mt-6 bg-[#141414] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] px-6 py-2.5 cursor-pointer"
           >
             Ver toda la colección
           </button>
@@ -453,7 +482,17 @@ export function ProductCatalogClient({
       ) : (
         <div className="pt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-11">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <div
+              key={product.id}
+              className="vt-catalog-card h-full"
+              style={
+                {
+                  "--vt-card-name": `card-${toProductViewTransitionName(product.id)}`,
+                } as CSSProperties
+              }
+            >
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       )}

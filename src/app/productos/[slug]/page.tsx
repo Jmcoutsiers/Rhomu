@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getProductRepository } from "@/lib/repositories/product.repository";
 import { ProductDetailClient } from "@/components/products/ProductDetailClient";
 import { ProductCard } from "@/components/products/ProductCard";
+import { Reveal } from "@/components/motion/Reveal";
 
 export const revalidate = 3600;
 
@@ -49,12 +50,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       {related.length > 0 && (
         <section className="py-14 bg-[#FAFAFA] dark:bg-[#161615] border-t border-[#EFEFEF] dark:border-[#242321] transition-colors duration-300">
           <div className="container-site">
-            <h2 className="font-editorial text-[34px] sm:text-[40px] text-[#141414] dark:text-[#F2EFE9] mb-8">
-              También te puede interesar
-            </h2>
+            <Reveal>
+              <h2 className="font-editorial text-[34px] sm:text-[40px] text-[#141414] dark:text-[#F2EFE9] mb-8">
+                También te puede interesar
+              </h2>
+            </Reveal>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-              {related.map((item) => (
-                <ProductCard key={item.id} product={item} />
+              {related.map((item, idx) => (
+                <Reveal key={item.id} delay={idx * 55} className="h-full">
+                  <ProductCard product={item} />
+                </Reveal>
               ))}
             </div>
           </div>

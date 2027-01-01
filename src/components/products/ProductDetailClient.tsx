@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
+import { toProductViewTransitionName } from "@/lib/view-transitions";
 import {
   Check,
   ChevronLeft,
@@ -111,6 +113,17 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [previewOpposite, setPreviewOpposite] = useState(false);
   const [isImageHovered, setIsImageHovered] = useState(false);
   const [lightboxForceOpposite, setLightboxForceOpposite] = useState(false);
+  const [hasSwitchedImage, setHasSwitchedImage] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
+  }, []);
+
+  const vtHeroName = toProductViewTransitionName(product.slug);
 
   // Al cambiar el tema global, reseteamos la vista manual para acompañar el tema elegido
   useEffect(() => {
@@ -153,6 +166,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     .join(" · ");
 
   function selectImageAndSyncVariant(nextIdx: number) {
+    if (nextIdx !== selectedImageIdx) {
+      setHasSwitchedImage(true);
+    }
     setSelectedImageIdx(nextIdx);
     if (hasMultipleVariants && nextIdx < product.variants.length) {
       setSelectedVariantId(product.variants[nextIdx].id);
@@ -188,17 +204,21 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         {/* Galería interactiva con zoom (yet-another-react-lightbox) */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] overflow-hidden transition-colors duration-300">
+          <div
+            style={{ "--vt-hero-name": vtHeroName } as CSSProperties}
+            className="vt-detail-hero relative aspect-square w-full bg-[#EFEFEF] dark:bg-[#1A1A1A] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] overflow-hidden transition-colors duration-300"
+          >
             {activeImage ? (
               <>
                 <button
+                  key={`${selectedImageIdx}-${activeImage}`}
                   type="button"
                   onClick={() => openLightbox(true)}
                   onPointerEnter={(e) => {
                     if (e.pointerType === "mouse") setIsImageHovered(true);
                   }}
                   onPointerLeave={() => setIsImageHovered(false)}
-                  className={`swap-trigger group/media relative block w-full h-full cursor-zoom-in focus:outline-none ${
+                  className={`${hasSwitchedImage ? "animate-gallery-fade " : ""}swap-trigger group/media relative block w-full h-full cursor-zoom-in focus:outline-none ${
                     previewOpposite ? "swap-forced" : ""
                   }`}
                   aria-label="Ampliar foto con zoom"
@@ -239,7 +259,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <button
                     type="button"
                     onClick={() => setPreviewOpposite((prev) => !prev)}
-                    className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white dark:bg-[#181817]/90 dark:hover:bg-[#181817] backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                    className="btn-press absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white dark:bg-[#181817]/90 dark:hover:bg-[#181817] backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 cursor-pointer"
                     aria-pressed={previewOpposite}
                   >
                     {currentlyShowingDarkWithoutHover ? (
@@ -260,7 +280,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <button
                   type="button"
                   onClick={() => openLightbox(false)}
-                  className="absolute bottom-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white dark:bg-[#181817]/90 dark:hover:bg-[#181817] backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                  className="btn-press absolute bottom-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white dark:bg-[#181817]/90 dark:hover:bg-[#181817] backdrop-blur-xs text-[#141414] dark:text-[#F2EFE9] text-[12px] font-medium px-3 py-1.5 shadow-sm border border-black/10 dark:border-white/15 cursor-pointer"
                   aria-label="Ampliar foto con zoom"
                 >
                   <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.7} />
@@ -273,7 +293,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       type="button"
                       onClick={handlePrevImage}
                       aria-label="Foto anterior"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                      className="btn-press absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -281,7 +301,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       type="button"
                       onClick={handleNextImage}
                       aria-label="Foto siguiente"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 transition-colors cursor-pointer"
+                      className="btn-press absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 hover:bg-white dark:bg-[#181817]/85 dark:hover:bg-[#181817] text-[#141414] dark:text-[#F2EFE9] flex items-center justify-center shadow-sm border border-black/10 dark:border-white/15 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
                     </button>
@@ -309,10 +329,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     key={`${url}-${idx}`}
                     type="button"
                     onClick={() => selectImageAndSyncVariant(idx)}
-                    className={`relative aspect-square overflow-hidden border transition-colors cursor-pointer ${
+                    className={`btn-press relative aspect-square overflow-hidden border cursor-pointer ${
                       idx === selectedImageIdx
-                        ? "border-[#141414] ring-1 ring-[#141414] dark:border-[#F2EFE9] dark:ring-[#F2EFE9]"
-                        : "border-[#E5E5E5] hover:border-[#999999] dark:border-[#2E2D2A] dark:hover:border-[#7A756C]"
+                        ? "border-[#141414] ring-1 ring-[#141414] dark:border-[#F2EFE9] dark:ring-[#F2EFE9] opacity-100"
+                        : "border-[#E5E5E5] hover:border-[#999999] dark:border-[#2E2D2A] dark:hover:border-[#7A756C] opacity-80 hover:opacity-100"
                     }`}
                     aria-label={`Ver imagen ${idx + 1}`}
                   >
@@ -350,39 +370,39 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         </div>
 
         {/* Información y compra */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="detail-info-enter lg:col-span-5 space-y-6">
           <div className="space-y-2 border-b border-[#EAEAEA] dark:border-[#262523] pb-6">
             <nav className="text-[12.5px] text-[#777777] dark:text-[#9E9990] flex items-center gap-2 flex-wrap">
-              <Link href="/" className="hover:text-black dark:hover:text-white">
+              <TransitionLink href="/" className="hover:text-black dark:hover:text-white transition-colors">
                 Inicio
-              </Link>
+              </TransitionLink>
               <span>/</span>
-              <Link
+              <TransitionLink
                 href="/productos"
-                className="hover:text-black dark:hover:text-white"
+                className="hover:text-black dark:hover:text-white transition-colors"
               >
                 Productos
-              </Link>
+              </TransitionLink>
               {product.categorySlug && product.categoryName && (
                 <>
                   <span>/</span>
-                  <Link
+                  <TransitionLink
                     href={`/productos?categoria=${encodeURIComponent(product.categorySlug)}`}
-                    className="hover:text-black dark:hover:text-white"
+                    className="hover:text-black dark:hover:text-white transition-colors"
                   >
                     {product.categoryName}
-                  </Link>
+                  </TransitionLink>
                 </>
               )}
               {product.subcategoryName && product.categorySlug && (
                 <>
                   <span>/</span>
-                  <Link
+                  <TransitionLink
                     href={`/productos?categoria=${encodeURIComponent(product.categorySlug)}&subcategoria=${encodeURIComponent(product.subcategoryName)}`}
-                    className="hover:text-black dark:hover:text-white"
+                    className="hover:text-black dark:hover:text-white transition-colors"
                   >
                     {product.subcategoryName}
-                  </Link>
+                  </TransitionLink>
                 </>
               )}
             </nav>
@@ -391,7 +411,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               {product.displayName ?? product.name}
             </h1>
 
-            <p className="text-[28px] font-bold text-[#141414] dark:text-[#F5F2EC] pt-1">
+            <p className="text-[28px] font-bold text-[#141414] dark:text-[#F5F2EC] pt-1 tabular-nums">
               {formatARSDisplay(effectivePrice)}
             </p>
           </div>
@@ -417,18 +437,24 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                         onClick={() => {
                           setSelectedVariantId(variant.id);
                           setQuantity(1);
-                          if (variantIdx < product.images.length) {
+                          if (
+                            variantIdx < product.images.length &&
+                            variantIdx !== selectedImageIdx
+                          ) {
+                            setHasSwitchedImage(true);
                             setSelectedImageIdx(variantIdx);
                           }
                         }}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] transition-colors cursor-pointer ${
+                        className={`btn-press inline-flex items-center gap-2 px-3 py-1.5 border text-[13px] cursor-pointer ${
                           active
-                            ? "border-[#141414] bg-[#FAFAFA] text-[#141414] dark:border-[#F2EFE9] dark:bg-[#22211E] dark:text-[#F2EFE9]"
+                            ? "border-[#141414] bg-[#FAFAFA] text-[#141414] ring-1 ring-[#141414]/15 dark:border-[#F2EFE9] dark:bg-[#22211E] dark:text-[#F2EFE9] dark:ring-[#F2EFE9]/20"
                             : "border-[#DEDEDE] text-[#555555] hover:border-[#999999] dark:border-[#34322F] dark:text-[#A6A199] dark:hover:border-[#7A756C]"
                         }`}
                       >
                         <span
-                          className="w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0"
+                          className={`w-4 h-4 rounded-full border border-black/15 dark:border-white/25 shrink-0 transition-transform duration-150 ${
+                            active ? "scale-110" : ""
+                          }`}
                           style={{ backgroundColor: variant.colorHex }}
                         />
                         <span>{variant.name}</span>
@@ -465,19 +491,19 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
-                  className="w-10 h-11 text-[16px] text-[#1c1c1c] dark:text-[#F2EFE9] hover:bg-[#F5F5F5] dark:hover:bg-[#22211F] disabled:opacity-35 cursor-pointer"
+                  className="btn-press w-10 h-11 text-[16px] text-[#1c1c1c] dark:text-[#F2EFE9] hover:bg-[#F5F5F5] dark:hover:bg-[#22211F] disabled:opacity-35 cursor-pointer"
                   aria-label="Restar cantidad"
                 >
                   −
                 </button>
-                <span className="w-10 text-center text-[14px] text-[#1c1c1c] dark:text-[#F2EFE9]">
+                <span className="w-10 text-center text-[14px] text-[#1c1c1c] dark:text-[#F2EFE9] tabular-nums">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                   disabled={quantity >= maxQty}
-                  className="w-10 h-11 text-[16px] text-[#1c1c1c] dark:text-[#F2EFE9] hover:bg-[#F5F5F5] dark:hover:bg-[#22211F] disabled:opacity-35 cursor-pointer"
+                  className="btn-press w-10 h-11 text-[16px] text-[#1c1c1c] dark:text-[#F2EFE9] hover:bg-[#F5F5F5] dark:hover:bg-[#22211F] disabled:opacity-35 cursor-pointer"
                   aria-label="Sumar cantidad"
                 >
                   +
@@ -486,13 +512,28 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
               <button
                 type="button"
-                onClick={() =>
-                  addItem(product, selectedVariant?.name, quantity)
-                }
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14.5px] font-medium px-6 py-3 transition-colors cursor-pointer"
+                onClick={() => {
+                  addItem(product, selectedVariant?.name, quantity);
+                  setJustAdded(true);
+                  if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+                  addedTimerRef.current = setTimeout(
+                    () => setJustAdded(false),
+                    950
+                  );
+                }}
+                className="btn-press flex-1 inline-flex items-center justify-center gap-2 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14.5px] font-medium px-6 py-3 cursor-pointer"
               >
-                <ShoppingCart className="w-4 h-4" strokeWidth={1.7} />
-                <span>Agregar al carrito</span>
+                {justAdded ? (
+                  <>
+                    <Check className="w-4 h-4" strokeWidth={2} />
+                    <span>Agregado al carrito</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-4 h-4" strokeWidth={1.7} />
+                    <span>Agregar al carrito</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -500,7 +541,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               href={buildWhatsAppUrl(consultMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full text-center border border-[#DCDCDC] hover:border-[#141414] dark:border-[#34322F] dark:hover:border-[#E8E4DC] bg-white hover:bg-[#FAF8F4] dark:bg-[#171615] dark:hover:bg-[#1F1D1A] text-[#141414] dark:text-[#F2EFE9] font-medium text-[14px] py-2.5 px-4 transition-colors"
+              className="btn-press flex items-center justify-center gap-2 w-full text-center border border-[#DCDCDC] hover:border-[#141414] dark:border-[#34322F] dark:hover:border-[#E8E4DC] bg-white hover:bg-[#FAF8F4] dark:bg-[#171615] dark:hover:bg-[#1F1D1A] text-[#141414] dark:text-[#F2EFE9] font-medium text-[14px] py-2.5 px-4"
             >
               <WhatsAppIcon className="w-[18px] h-[18px] text-[#1B8A45] dark:text-[#5BE68C] shrink-0" />
               <span>Consultar por WhatsApp</span>

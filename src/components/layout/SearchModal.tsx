@@ -1,21 +1,43 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { Search, X } from "lucide-react";
 import type { Product } from "@/types/product";
 import { formatARSDisplay } from "@/lib/format";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 
 interface SearchModalProps {
   open: boolean;
   onClose: () => void;
 }
 
+const MODAL_TRANSITION_MS = 210;
+
 export function SearchModal({ open, onClose }: SearchModalProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => setVisible(true));
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+
+    setVisible(false);
+    const timer = setTimeout(() => setMounted(false), MODAL_TRANSITION_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -64,15 +86,21 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
     };
   }, [query, open]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 backdrop-blur-[1px] flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className={`fixed inset-0 z-50 bg-black/45 dark:bg-black/70 backdrop-blur-[2px] flex items-start justify-center pt-16 sm:pt-24 px-4 transition-opacity duration-[210ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      }`}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white dark:bg-[#171615] shadow-2xl border border-[#EAEAEA] dark:border-[#2C2B28] overflow-hidden"
+        className={`w-full max-w-xl bg-white dark:bg-[#171615] shadow-2xl border border-[#EAEAEA] dark:border-[#2C2B28] overflow-hidden transition-[opacity,transform] duration-[210ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          visible
+            ? "opacity-100 translate-y-0 scale-100"
+            : "opacity-0 -translate-y-2.5 scale-[0.985]"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-[#EAEAEA] dark:border-[#282725]">
@@ -94,7 +122,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Cerrar búsqueda"
-            className="p-1 text-[#555555] dark:text-[#A6A199] hover:text-black dark:hover:text-white cursor-pointer"
+            className="btn-press p-1 text-[#555555] dark:text-[#A6A199] hover:text-black dark:hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -112,11 +140,11 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           ) : (
             <div className="divide-y divide-[#F1F1F1] dark:divide-[#242321]">
               {results.map((product) => (
-                <Link
+                <TransitionLink
                   key={product.id}
                   href={`/productos/${product.slug}`}
                   onClick={onClose}
-                  className="flex items-center gap-4 py-3 px-2 hover:bg-[#FAFAFA] dark:hover:bg-[#22211F] transition-colors"
+                  className="group flex items-center gap-4 py-3 px-2 hover:bg-[#FAFAFA] dark:hover:bg-[#22211F] transition-colors"
                 >
                   <div className="relative w-14 h-14 bg-[#EFEFEF] dark:bg-[#201F1D] ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.08] shrink-0 overflow-hidden">
                     {product.images[0] ? (
@@ -127,14 +155,14 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                             alt={product.name}
                             fill
                             sizes="56px"
-                            className="object-cover theme-only-light"
+                            className="object-cover theme-only-light transition-transform duration-300 ease-out group-hover:scale-105"
                           />
                           <Image
                             src={product.darkImages[0]}
                             alt={`${product.name} — vista oscura`}
                             fill
                             sizes="56px"
-                            className="object-cover transition-opacity duration-300 theme-only-dark"
+                            className="object-cover transition-[opacity,transform] duration-300 ease-out theme-only-dark group-hover:scale-105"
                           />
                         </>
                       ) : (
@@ -143,7 +171,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                           alt={product.name}
                           fill
                           sizes="56px"
-                          className="object-cover"
+                          className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                         />
                       )
                     ) : (
@@ -152,25 +180,25 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                       </div>
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 transition-transform duration-200 ease-out group-hover:translate-x-0.5">
                     <p className="text-[14.5px] text-[#222222] dark:text-[#F2EFE9] truncate">
                       {product.displayName ?? product.name}
                     </p>
-                    <p className="text-[13.5px] font-semibold text-[#141414] dark:text-[#D4D0C8]">
+                    <p className="text-[13.5px] font-semibold text-[#141414] dark:text-[#D4D0C8] tabular-nums">
                       {formatARSDisplay(product.price)}
                     </p>
                   </div>
-                </Link>
+                </TransitionLink>
               ))}
               {query.trim() && (
                 <div className="pt-3 text-center">
-                  <Link
+                  <TransitionLink
                     href={`/productos?q=${encodeURIComponent(query.trim())}`}
                     onClick={onClose}
-                    className="text-[13px] font-medium text-[#141414] dark:text-[#F2EFE9] hover:underline"
+                    className="text-[13px] font-medium text-[#141414] dark:text-[#F2EFE9] hover:underline underline-offset-4"
                   >
                     Ver todos los resultados para &ldquo;{query.trim()}&rdquo;
-                  </Link>
+                  </TransitionLink>
                 </div>
               )}
             </div>

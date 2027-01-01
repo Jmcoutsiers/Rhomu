@@ -72,7 +72,8 @@ export const SEED_PRODUCTS: Product[] = [
     featured: true,
     active: true,
     categories: ["populares", "colgantes"],
-    images: ["/images/products/lampara-espiral.jpg"],
+    images: ["/images/products/lamparaSpiral/lamparaSpiral_01.webp"],
+    darkImages: ["/images/products/lamparaSpiral/lamparaSpiral_01_dark.webp"],
     variants: [
       { id: "var-espiral-blanco", name: "Blanco Mate", colorHex: "#F5F4F0" },
     ],
@@ -99,7 +100,8 @@ export const SEED_PRODUCTS: Product[] = [
     featured: true,
     active: true,
     categories: ["populares", "colgantes"],
-    images: ["/images/products/lampara-cumulus-1.jpg"],
+    images: ["/images/products/lamparaCumulus1/lamparaCumulus1_01.webp"],
+    darkImages: ["/images/products/lamparaCumulus1/lamparaCumulus1_01_dark.webp"],
     variants: [
       { id: "var-cumulus1-blanco", name: "Blanco Hueso", colorHex: "#F3F1EC" },
     ],
@@ -126,7 +128,16 @@ export const SEED_PRODUCTS: Product[] = [
     featured: true,
     active: true,
     categories: ["estrenos", "populares", "colgantes"],
-    images: ["/images/products/lampara-cumulus-2.jpg"],
+    images: [
+      "/images/products/lamparaCumulus2/lamparaCumulus2_01.webp",
+      "/images/products/lamparaCumulus2/lamparaCumulus2_02.webp",
+      "/images/products/lamparaCumulus2/lamparaCumulus2_03.webp",
+    ],
+    darkImages: [
+      "/images/products/lamparaCumulus2/lamparaCumulus2_01_dark.webp",
+      null,
+      null,
+    ],
     variants: [
       { id: "var-cumulus2-marfil", name: "Marfil Cálido", colorHex: "#EDE7DC" },
     ],
@@ -153,7 +164,8 @@ export const SEED_PRODUCTS: Product[] = [
     featured: true,
     active: true,
     categories: ["populares", "colgantes"],
-    images: ["/images/products/lampara-cumulus-3.jpg"],
+    images: ["/images/products/lamparaCumulus3/lamparaCumulus3_01.webp"],
+    darkImages: ["/images/products/lamparaCumulus3/lamparaCumulus3_01_dark.webp"],
     variants: [
       { id: "var-cumulus3-blanco", name: "Blanco Nube", colorHex: "#F4F3EF" },
     ],
@@ -179,7 +191,8 @@ export const SEED_PRODUCTS: Product[] = [
     featured: true,
     active: true,
     categories: ["estrenos", "colgantes"],
-    images: ["/images/products/lampara-slow.jpg"],
+    images: ["/images/products/lamparaSlow/lamparaSlow_01.webp"],
+    darkImages: ["/images/products/lamparaSlow/lamparaSlow_01_dark.webp"],
     variants: [
       { id: "var-slow-crema", name: "Crema Arena", colorHex: "#F2E7D3" },
     ],
@@ -205,7 +218,18 @@ export const SEED_PRODUCTS: Product[] = [
     featured: true,
     active: true,
     categories: ["mesa-de-luz", "populares", "estrenos"],
-    images: ["/images/products/velador-pilar.jpg"],
+    images: [
+      "/images/products/veladorPilar/veladorPilar_01.webp",
+      "/images/products/veladorPilar/veladorPilar_02.webp",
+      "/images/products/veladorPilar/veladorPilar_03.webp",
+      "/images/products/veladorPilar/veladorPilar_04.webp",
+    ],
+    darkImages: [
+      "/images/products/veladorPilar/veladorPilar_01_dark.webp",
+      null,
+      null,
+      null,
+    ],
     variants: [
       { id: "var-pilar-naranja", name: "Naranja Taller", colorHex: "#F05A14" },
       { id: "var-pilar-arena", name: "Arena Mate", colorHex: "#E7DFD3" },

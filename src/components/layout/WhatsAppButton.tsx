@@ -8,10 +8,10 @@ export function WhatsAppButton() {
       rel="noopener noreferrer"
       aria-label="Contactar por WhatsApp"
       title="Ponete en contacto por WhatsApp"
-      className="fixed bottom-5 right-5 z-40 w-[52px] h-[52px] rounded-full bg-[#4FCE5D] hover:bg-[#43ba50] text-white shadow-[0_6px_18px_rgba(0,0,0,0.2)] flex items-center justify-center transition-transform duration-200 hover:scale-105"
+      className="btn-press group fixed bottom-5 right-5 z-40 w-[52px] h-[52px] rounded-full bg-[#4FCE5D] hover:bg-[#43ba50] text-white shadow-[0_6px_18px_rgba(0,0,0,0.2)] flex items-center justify-center transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-105"
     >
       <svg
-        className="w-[28px] h-[28px]"
+        className="w-[28px] h-[28px] transition-transform duration-200 ease-out group-hover:scale-[1.04]"
         viewBox="0 0 32 32"
         fill="currentColor"
         aria-hidden="true"

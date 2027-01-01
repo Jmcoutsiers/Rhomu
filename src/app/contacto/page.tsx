@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { buildWhatsAppUrl } from "@/lib/format";
+import { Reveal } from "@/components/motion/Reveal";
 import {
   InstagramIcon,
   PinterestIcon,
@@ -64,21 +65,21 @@ export default function ContactPage() {
           <p className="text-[12px] uppercase tracking-[0.14em] text-[#55534E] dark:text-[#A6A096]">
             Atención directa desde el taller
           </p>
-          <h1 className="font-editorial text-[44px] sm:text-[60px] text-[#22211F] dark:text-[#F5F2EC] leading-[1.05] mt-2.5">
-            Hablemos de tu espacio
+          <h1 className="font-editorial text-[44px] sm:text-[60px] text-[#22211F] dark:text-[#F5F2EC] leading-[1.05] mt-2.5 overflow-hidden pb-1">
+            <span className="hero-mask-line">Hablemos de tu espacio</span>
           </h1>
-          <p className="mt-4 text-[15px] text-[#3F3E3B] dark:text-[#C5C0B7] leading-relaxed max-w-xl mx-auto">
+          <p className="hero-stagger-1 mt-4 text-[15px] text-[#3F3E3B] dark:text-[#C5C0B7] leading-relaxed max-w-xl mx-auto">
             Elegí el motivo de tu consulta y te respondemos directamente por
             WhatsApp, sin formularios largos ni esperas.
           </p>
-          <div className="mt-7 flex justify-center">
+          <div className="hero-stagger-2 mt-7 flex justify-center">
             <a
               href={buildWhatsAppUrl(
                 "Hola! Quiero hacer una consulta sobre Rhomu."
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14px] font-medium px-7 py-3.5 transition-colors"
+              className="btn-press inline-flex items-center gap-2.5 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[14px] font-medium px-7 py-3.5"
             >
               <MessageCircle className="w-4 h-4" strokeWidth={1.7} />
               <span>Escribir ahora por WhatsApp</span>
@@ -103,63 +104,67 @@ export default function ContactPage() {
             </div>
 
             <div className="space-y-4">
-              {WHATSAPP_CHANNELS.map((item) => {
+              {WHATSAPP_CHANNELS.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <a
-                    key={item.id}
-                    href={buildWhatsAppUrl(item.message)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group block border border-[#E7E4DE] hover:border-[#141414] dark:border-[#2B2926] dark:hover:border-[#E8E4DC] bg-white hover:bg-[#FAF8F4] dark:bg-[#171615] dark:hover:bg-[#1F1D1A] p-6 transition-all duration-200"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-4">
-                        <span className="w-10 h-10 bg-[#F4EFE6] dark:bg-[#25221D] text-[#1C1C1C] dark:text-[#F2EFE9] flex items-center justify-center shrink-0 mt-0.5">
-                          <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
-                        </span>
-                        <div className="space-y-1.5">
-                          <p className="text-[11px] uppercase tracking-[0.13em] text-[#7A756C] dark:text-[#9E9990]">
-                            {item.eyebrow}
-                          </p>
-                          <h3 className="font-editorial text-[26px] sm:text-[28px] text-[#141414] dark:text-[#F2EFE9] leading-tight">
-                            {item.title}
-                          </h3>
-                          <p className="text-[14px] text-[#555555] dark:text-[#B5B0A8] leading-relaxed">
-                            {item.description}
-                          </p>
-                          <span className="inline-flex items-center gap-1.5 pt-2 text-[13.5px] font-medium text-[#141414] dark:text-[#F2EFE9] group-hover:underline underline-offset-4">
-                            <MessageCircle
-                              className="w-3.5 h-3.5 text-[#1B8A45] dark:text-[#5BE68C]"
-                              strokeWidth={1.8}
-                            />
-                            <span>{item.cta}</span>
+                  <Reveal key={item.id} delay={idx * 70}>
+                    <a
+                      href={buildWhatsAppUrl(item.message)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-press group block border border-[#E7E4DE] hover:border-[#141414] dark:border-[#2B2926] dark:hover:border-[#E8E4DC] bg-white hover:bg-[#FAF8F4] dark:bg-[#171615] dark:hover:bg-[#1F1D1A] p-6 transition-[border-color,background-color,transform] duration-200"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start gap-4">
+                          <span className="w-10 h-10 bg-[#F4EFE6] dark:bg-[#25221D] text-[#1C1C1C] dark:text-[#F2EFE9] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105">
+                            <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
                           </span>
+                          <div className="space-y-1.5">
+                            <p className="text-[11px] uppercase tracking-[0.13em] text-[#7A756C] dark:text-[#9E9990]">
+                              {item.eyebrow}
+                            </p>
+                            <h3 className="font-editorial text-[26px] sm:text-[28px] text-[#141414] dark:text-[#F2EFE9] leading-tight">
+                              {item.title}
+                            </h3>
+                            <p className="text-[14px] text-[#555555] dark:text-[#B5B0A8] leading-relaxed">
+                              {item.description}
+                            </p>
+                            <span className="inline-flex items-center gap-1.5 pt-2 text-[13.5px] font-medium text-[#141414] dark:text-[#F2EFE9] group-hover:underline underline-offset-4">
+                              <MessageCircle
+                                className="w-3.5 h-3.5 text-[#1B8A45] dark:text-[#5BE68C]"
+                                strokeWidth={1.8}
+                              />
+                              <span>{item.cta}</span>
+                            </span>
+                          </div>
                         </div>
+                        <ArrowUpRight
+                          className="w-5 h-5 text-[#888888] dark:text-[#847F77] group-hover:text-[#141414] dark:group-hover:text-[#F2EFE9] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[color,transform] duration-200 shrink-0 mt-1"
+                          strokeWidth={1.5}
+                        />
                       </div>
-                      <ArrowUpRight
-                        className="w-5 h-5 text-[#888888] dark:text-[#847F77] group-hover:text-[#141414] dark:group-hover:text-[#F2EFE9] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-1"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                  </a>
+                    </a>
+                  </Reveal>
                 );
               })}
             </div>
           </div>
 
           <div id="taller" className="scroll-mt-24 md:scroll-mt-36 lg:col-span-5 space-y-6">
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFEF] dark:bg-[#1A1A1A]">
-              <Image
-                src="/images/categories/cat-taller.jpg"
-                alt="Textura de impresión 3D en nuestro taller"
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
+            <Reveal variant="clip">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFEF] dark:bg-[#1A1A1A]">
+                <Image
+                  src="/images/categories/cat-taller.jpg"
+                  alt="Textura de impresión 3D en nuestro taller"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              </div>
+            </Reveal>
 
-            <div className="bg-[#F6F6F6] dark:bg-[#181716] dark:border dark:border-[#282725] p-6 sm:p-7 space-y-3.5">
+            <Reveal delay={90}>
+              <div className="bg-[#F6F6F6] dark:bg-[#181716] dark:border dark:border-[#282725] p-6 sm:p-7 space-y-3.5">
               <p className="text-[11px] uppercase tracking-[0.14em] text-[#777777] dark:text-[#9E9990]">
                 Nuestro taller
               </p>
@@ -217,12 +222,13 @@ export default function ContactPage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full mt-2 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] font-medium px-5 py-3 transition-colors"
+                className="btn-press inline-flex items-center justify-center gap-2 w-full mt-2 bg-[#141414] hover:bg-[#333333] dark:bg-[#F2EFE9] dark:hover:bg-white text-white dark:text-[#141414] text-[13.5px] font-medium px-5 py-3"
               >
                 <MessageCircle className="w-4 h-4" strokeWidth={1.7} />
                 <span>Hablar directo por WhatsApp</span>
               </a>
-            </div>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>

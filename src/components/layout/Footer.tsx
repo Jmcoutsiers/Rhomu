@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionLink";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
 import { InstagramIcon, PinterestIcon, TikTokIcon } from "./SocialIcons";
@@ -64,21 +64,21 @@ export function Footer({ categories }: FooterProps) {
           </h3>
           <ul className="space-y-2 text-[13.5px] text-[#555555] dark:text-[#A6A199]">
             <li>
-              <Link
+              <TransitionLink
                 href="/productos"
-                className="hover:text-black dark:hover:text-white transition-colors"
+                className="inline-block hover:text-black dark:hover:text-white hover:translate-x-0.5 transition-[color,transform] duration-150"
               >
                 Ver toda la colección
-              </Link>
+              </TransitionLink>
             </li>
             {navCategories.map((cat) => (
               <li key={cat.href}>
-                <Link
+                <TransitionLink
                   href={cat.href}
-                  className="hover:text-black dark:hover:text-white transition-colors"
+                  className="inline-block hover:text-black dark:hover:text-white hover:translate-x-0.5 transition-[color,transform] duration-150"
                 >
                   {cat.label}
-                </Link>
+                </TransitionLink>
               </li>
             ))}
           </ul>
@@ -90,20 +90,20 @@ export function Footer({ categories }: FooterProps) {
           </h3>
           <ul className="space-y-2 text-[13.5px] text-[#555555] dark:text-[#A6A199]">
             <li>
-              <Link
+              <TransitionLink
                 href="/contacto#personalizado"
-                className="hover:text-black dark:hover:text-white transition-colors"
+                className="inline-block hover:text-black dark:hover:text-white hover:translate-x-0.5 transition-[color,transform] duration-150"
               >
                 Diseño personalizado
-              </Link>
+              </TransitionLink>
             </li>
             <li>
-              <Link
+              <TransitionLink
                 href="/contacto"
-                className="hover:text-black dark:hover:text-white transition-colors"
+                className="inline-block hover:text-black dark:hover:text-white hover:translate-x-0.5 transition-[color,transform] duration-150"
               >
                 Contacto
-              </Link>
+              </TransitionLink>
             </li>
             <li>
               <a

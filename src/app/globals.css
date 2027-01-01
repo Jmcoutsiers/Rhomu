@@ -23,6 +23,16 @@
 
 :root {
   color-scheme: light;
+
+  /* Tokens de movimiento arquitectónico / editorial (solo GPU) */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-reveal: 380ms;
+  --dur-vt-theme: 380ms;
+  --dur-vt-route: 280ms;
+  --dur-vt-filter: 220ms;
 }
 
 .dark {
@@ -76,9 +86,9 @@
   }
 }
 
-/* Intercambio inverso claro/oscuro en hover (solo mouse/trackpad) y cambio de tema.
- * La capa base permanece siempre en opacity: 1 y solo transiciona la capa superior (dark),
- * eliminando el "bache" del 25% de transparencia a mitad del crossfade y el :hover pegajoso en mobile. */
+/* ==========================================================================
+ * 1. Intercambio inverso claro/oscuro en hover (solo mouse/trackpad) y tema
+ * ========================================================================== */
 .theme-swap-base,
 .theme-swap-light {
   opacity: 1;
@@ -94,7 +104,7 @@
   opacity: 1;
 }
 
-/* Toggle manual (ej. botón "Ver en oscuro / Ver en claro" en detalle de producto) */
+/* Toggle manual (ej. botón "Vista clara / Vista oscura" en detalle de producto) */
 .swap-forced .theme-swap-overlay,
 .swap-forced .theme-swap-dark {
   opacity: 1;
@@ -113,7 +123,6 @@
   .dark .swap-trigger:hover .theme-swap-dark {
     opacity: 0;
   }
-  /* Si el usuario activó el toggle manual, hacer hover vuelve a mostrar la vista contraria */
   .swap-trigger.swap-forced:hover .theme-swap-overlay,
   .swap-trigger.swap-forced:hover .theme-swap-dark {
     opacity: 0;
@@ -133,4 +142,314 @@
 }
 .dark .theme-only-dark {
   opacity: 1;
+}
+
+/* ==========================================================================
+ * 2. Microinteracciones editoriales (GPU: transform / opacity)
+ * ========================================================================== */
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.7;
+  transition: transform var(--dur-base) var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-underline:hover::after,
+  .nav-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+.btn-press {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-snappy);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-badge-pop {
+  animation: badge-pop 280ms var(--ease-editorial);
+}
+
+@keyframes gallery-fade {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-gallery-fade {
+  animation: gallery-fade 220ms var(--ease-editorial);
+}
+
+/* ==========================================================================
+ * 3. Hero: revelado tipográfico CSS puro (sin bloquear LCP) + parallax GPU
+ * ========================================================================== */
+@keyframes hero-mask-rise {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-soft-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-mask-line {
+  display: inline-block;
+  animation: hero-mask-rise 440ms var(--ease-editorial) both;
+}
+
+.hero-stagger-1 {
+  animation: hero-soft-rise 380ms var(--ease-editorial) 70ms both;
+}
+
+.hero-stagger-2 {
+  animation: hero-soft-rise 380ms var(--ease-editorial) 140ms both;
+}
+
+.category-enter {
+  animation: hero-soft-rise 400ms var(--ease-editorial)
+    var(--cat-delay, 220ms) both;
+}
+
+.detail-info-enter {
+  animation: hero-soft-rise 320ms var(--ease-editorial) 40ms both;
+}
+
+/* Parallax ultra sutil 100% compositor (CSS Scroll-Driven Animations) */
+@supports (animation-timeline: view()) {
+  @keyframes hero-parallax-shift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1.12);
+    }
+    to {
+      transform: translate3d(0, 6%, 0) scale(1.12);
+    }
+  }
+
+  .hero-parallax-media {
+    animation: hero-parallax-shift linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+}
+
+/* ==========================================================================
+ * 4. Scroll Reveal (IntersectionObserver + GPU transform/opacity/clip-path)
+ * ========================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--dur-reveal) var(--ease-editorial) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal) var(--ease-editorial) var(--reveal-delay, 0ms);
+}
+
+.reveal[data-reveal-variant="fade"] {
+  transform: none;
+}
+
+.reveal[data-reveal-variant="clip"] {
+  opacity: 0.01;
+  transform: scale(1.02);
+  clip-path: inset(0 0 10% 0);
+  transition:
+    opacity 440ms var(--ease-editorial) var(--reveal-delay, 0ms),
+    transform 520ms var(--ease-editorial) var(--reveal-delay, 0ms),
+    clip-path 480ms var(--ease-editorial) var(--reveal-delay, 0ms);
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal[data-reveal-variant="clip"].reveal-visible {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ==========================================================================
+ * 5. Trazos SVG arquitectónicos (stroke-dashoffset en GPU)
+ * ========================================================================== */
+.svg-draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 680ms var(--ease-editorial)
+    var(--svg-delay, 80ms);
+}
+
+.reveal-visible .svg-draw-path,
+.svg-draw-active .svg-draw-path {
+  stroke-dashoffset: 0;
+}
+
+/* ==========================================================================
+ * 6. View Transitions API (nativo con degradación instantánea)
+ * ========================================================================== */
+
+/* 6A. Cambio de tema Claro/Oscuro: expansión radial desde el botón Sol/Luna.
+ * Durante la captura de la View Transition congelamos las transiciones internas
+ * para que la capa nueva capture la paleta e imágenes oscuras/claras al 100%. */
+html[data-vt="theme"] *,
+html[data-vt="theme"] *::before,
+html[data-vt="theme"] *::after {
+  transition: none !important;
+}
+
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-vt="theme"]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-vt="theme"]::view-transition-new(root) {
+  z-index: 9999;
+  animation: vt-theme-circle var(--dur-vt-theme) var(--ease-editorial) both;
+}
+
+@keyframes vt-theme-circle {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 40px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 40px));
+  }
+}
+
+/* 6B. Transición entre rutas + morph compartido de foto de producto */
+html[data-vt="route"] [data-vt-hero-active="true"],
+html[data-vt="route"] .vt-detail-hero {
+  view-transition-name: var(--vt-hero-name);
+}
+
+html[data-vt="route"]::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-editorial);
+}
+
+html[data-vt="route"]::view-transition-old(root) {
+  animation: vt-route-out 170ms var(--ease-snappy) both;
+}
+
+html[data-vt="route"]::view-transition-new(root) {
+  animation: vt-route-in var(--dur-vt-route) var(--ease-editorial) both;
+}
+
+@keyframes vt-route-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-route-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 6C. Reordenamiento y filtros en catálogo */
+html[data-vt="filter"] .vt-catalog-card {
+  view-transition-name: var(--vt-card-name);
+}
+
+html[data-vt="filter"]::view-transition-group(*) {
+  animation-duration: var(--dur-vt-filter);
+  animation-timing-function: var(--ease-editorial);
+}
+
+html[data-vt="filter"]::view-transition-old(*),
+html[data-vt="filter"]::view-transition-new(*) {
+  animation-duration: 180ms;
+}
+
+/* ==========================================================================
+ * 7. Accesibilidad: respetar prefers-reduced-motion en todo el sitio
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-mask-line,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .category-enter,
+  .detail-info-enter,
+  .hero-parallax-media,
+  .animate-badge-pop,
+  .animate-gallery-fade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal,
+  .reveal[data-reveal-variant="fade"],
+  .reveal[data-reveal-variant="clip"] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .svg-draw-path {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

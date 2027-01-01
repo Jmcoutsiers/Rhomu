@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { getProductRepository } from "@/lib/repositories/product.repository";
 import { CartProvider } from "@/context/cart-context";
 import { ThemeProvider } from "@/context/theme-context";
+import { ViewTransitionProvider } from "@/components/motion/TransitionLink";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -80,13 +81,15 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-white text-[#1c1c1c] dark:bg-[#111111] dark:text-[#F2EFE9] transition-colors duration-300">
         <ThemeProvider>
-          <CartProvider>
-            <Header categories={navCategories} />
-            <main className="flex-1">{children}</main>
-            <Footer categories={navCategories} />
-            <CartDrawer />
-            <WhatsAppButton />
-          </CartProvider>
+          <ViewTransitionProvider>
+            <CartProvider>
+              <Header categories={navCategories} />
+              <main className="flex-1">{children}</main>
+              <Footer categories={navCategories} />
+              <CartDrawer />
+              <WhatsAppButton />
+            </CartProvider>
+          </ViewTransitionProvider>
         </ThemeProvider>
       </body>
     </html>
